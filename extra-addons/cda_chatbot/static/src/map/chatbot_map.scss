@@ -1,0 +1,388 @@
+// Mapa del árbol del chatbot (acción de cliente cda_chatbot.map).
+// Los colores salen de variables propias para no depender del bundle de
+// Bootstrap del cliente y para que el grafo se lea igual en claro que en oscuro.
+
+.o_cda_chatbot_map {
+    --cg-menu: #8b5cf6;
+    --cg-message: #64748b;
+    --cg-link: #0d9488;
+    --cg-phone: #d97706;
+    --cg-whatsapp: #16a34a;
+    --cg-claim: #e11d48;
+    --cg-accent: #7c5cc4;
+    --cg-surface: var(--bs-body-bg, #fff);
+    --cg-ink: var(--bs-body-color, #212529);
+    --cg-muted: var(--bs-secondary-color, #6c757d);
+    --cg-line: var(--bs-border-color, #dee2e6);
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--cg-surface);
+    color: var(--cg-ink);
+
+    // ------------------------------------------------------------ barra
+    .o_cgm_top {
+        display: flex;
+        flex: 0 0 auto;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 12px;
+        border-bottom: 1px solid var(--cg-line);
+        background: var(--cg-surface);
+    }
+
+    .o_cgm_search {
+        position: relative;
+        display: flex;
+        flex: 1 1 240px;
+        align-items: center;
+        max-width: 420px;
+
+        > .fa {
+            position: absolute;
+            left: 10px;
+            font-size: 12px;
+            color: var(--cg-muted);
+            pointer-events: none;
+        }
+
+        .form-control {
+            padding-left: 30px;
+            padding-right: 28px;
+        }
+
+        .o_cgm_clear {
+            position: absolute;
+            right: 2px;
+            padding: 2px 6px;
+            color: var(--cg-muted);
+        }
+    }
+
+    .o_cgm_tools,
+    .o_cgm_right {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    // Separación entre el ícono y el texto de los botones.
+    .o_cgm_tools .btn > span,
+    .o_cgm_right .btn > span {
+        margin-left: 5px;
+    }
+
+    .o_cgm_right {
+        margin-left: auto;
+    }
+
+    .o_cgm_count {
+        margin-right: 6px;
+        font-size: 12px;
+        color: var(--cg-muted);
+        white-space: nowrap;
+    }
+
+    .o_cgm_zoom {
+        align-items: stretch;
+
+        .o_cgm_zoom_label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 48px;
+            font-size: 12px;
+            color: var(--cg-muted);
+            background: var(--cg-surface);
+            border-top: 1px solid var(--cg-line);
+            border-bottom: 1px solid var(--cg-line);
+        }
+    }
+
+    .o_cgm_toggle.o_cgm_on {
+        background: var(--cg-accent);
+        border-color: var(--cg-accent);
+        color: #fff;
+    }
+
+    // ----------------------------------------------------------- lienzo
+    .o_cgm_canvas {
+        position: relative;
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: hidden;
+        cursor: grab;
+        touch-action: none;
+        background-color: var(--cg-surface);
+        background-image: radial-gradient(
+            circle,
+            color-mix(in srgb, var(--cg-muted) 26%, transparent) 1px,
+            transparent 1px
+        );
+        background-size: 24px 24px;
+
+        &.o_cgm_panning {
+            cursor: grabbing;
+        }
+    }
+
+    .o_cgm_svg {
+        position: absolute;
+        inset: 0;
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+
+    .o_cgm_edge {
+        fill: none;
+        stroke: var(--cg-line);
+        stroke: color-mix(in srgb, var(--cg-muted) 42%, transparent);
+        stroke-width: 1.6;
+
+        &.o_cgm_dim {
+            opacity: 0.2;
+        }
+    }
+
+    // ----------------------------------------------------------- nodos
+    .o_cgm_node {
+        cursor: pointer;
+
+        .o_cgm_box {
+            fill: var(--cg-surface);
+            stroke: var(--cg-line);
+            stroke-width: 1.2;
+            transition: stroke 0.12s ease;
+        }
+
+        .o_cgm_stripe {
+            fill: var(--cg, var(--cg-muted));
+        }
+
+        .o_cgm_label {
+            font-size: 13px;
+            font-weight: 600;
+            fill: var(--cg-ink);
+        }
+
+        .o_cgm_meta {
+            font-size: 10.5px;
+            fill: var(--cg-muted);
+            letter-spacing: 0.2px;
+        }
+
+        &:hover .o_cgm_box {
+            stroke: var(--cg-accent);
+        }
+
+        &.o_cgm_root .o_cgm_box {
+            stroke-width: 1.8;
+        }
+
+        &.o_cgm_selected .o_cgm_box {
+            stroke: var(--cg-accent);
+            stroke-width: 2.2;
+            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.18));
+        }
+
+        &.o_cgm_inactive {
+            opacity: 0.55;
+
+            .o_cgm_box {
+                stroke-dasharray: 5 3;
+            }
+        }
+
+        &.o_cgm_dim {
+            opacity: 0.22;
+        }
+    }
+
+    // El color de cada tipo de nodo: tiñe la barra lateral y el punto de la
+    // leyenda con la misma variable.
+    .o_cgm_kind_menu {
+        --cg: var(--cg-menu);
+    }
+
+    .o_cgm_kind_message {
+        --cg: var(--cg-message);
+    }
+
+    .o_cgm_kind_link {
+        --cg: var(--cg-link);
+    }
+
+    .o_cgm_kind_phone {
+        --cg: var(--cg-phone);
+    }
+
+    .o_cgm_kind_whatsapp {
+        --cg: var(--cg-whatsapp);
+    }
+
+    .o_cgm_kind_claim {
+        --cg: var(--cg-claim);
+    }
+
+    .o_cgm_dot {
+        display: inline-block;
+        flex: 0 0 auto;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--cg, var(--cg-muted));
+    }
+
+    .o_cgm_fold {
+        opacity: 0;
+        transition: opacity 0.12s ease;
+
+        circle {
+            fill: var(--cg-surface);
+            stroke: var(--cg-line);
+        }
+
+        text {
+            font-size: 10px;
+            fill: var(--cg-muted);
+        }
+
+        &:hover circle {
+            stroke: var(--cg-accent);
+        }
+    }
+
+    // El botón de plegar aparece al pasar por el nodo; si la rama ya está
+    // plegada queda a la vista con la cantidad de opciones que esconde.
+    .o_cgm_node:hover .o_cgm_fold,
+    .o_cgm_node.o_cgm_collapsed .o_cgm_fold {
+        opacity: 1;
+    }
+
+    // --------------------------------------------------------- leyenda
+    .o_cgm_legend {
+        position: absolute;
+        left: 14px;
+        bottom: 12px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 6px 10px;
+        font-size: 11px;
+        color: var(--cg-muted);
+        background: var(--cg-surface);
+        border: 1px solid var(--cg-line);
+        border-radius: 8px;
+        pointer-events: none;
+    }
+
+    .o_cgm_legend_item {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    // ---------------------------------------------------------- avisos
+    .o_cgm_hint {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        color: var(--cg-muted);
+        text-align: center;
+        pointer-events: none;
+
+        > .btn,
+        > p {
+            pointer-events: auto;
+        }
+
+        &.o_cgm_error {
+            color: #dc3545;
+        }
+    }
+
+    // ---------------------------------------------------- ficha al pie
+    .o_cgm_inspector {
+        position: absolute;
+        right: 16px;
+        bottom: 16px;
+        z-index: 3;
+        width: 330px;
+        max-height: calc(100% - 90px);
+        padding: 14px 16px 16px;
+        overflow: auto;
+        background: var(--cg-surface);
+        border: 1px solid var(--cg-line);
+        border-radius: 10px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16);
+
+        h4 {
+            margin: 8px 24px 2px 0;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .o_cgm_code {
+            font-family: monospace;
+            font-size: 11.5px;
+            color: var(--cg-muted);
+        }
+
+        .o_cgm_path {
+            margin-top: 6px;
+            font-size: 11px;
+            color: var(--cg-muted);
+        }
+
+        .o_cgm_message {
+            max-height: 140px;
+            margin-top: 8px;
+            overflow: auto;
+            font-size: 12.5px;
+            white-space: pre-wrap;
+        }
+
+        .o_cgm_inspector_actions {
+            margin-top: 12px;
+        }
+    }
+
+    .o_cgm_close {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        padding: 2px 6px;
+        color: var(--cg-muted);
+        background: transparent;
+        border: 0;
+    }
+
+    .o_cgm_chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 10.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        color: var(--cg-muted);
+    }
+
+    .o_cgm_fact {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 8px;
+        font-size: 12px;
+        word-break: break-all;
+    }
+}

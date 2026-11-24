@@ -5,6 +5,19 @@
         <field name="model">cda.chatbot.node</field>
         <field name="arch" type="xml">
             <list string="Árbol" default_order="parent_id, sequence" editable="bottom">
+                <header>
+                    <!-- Mismo árbol, dibujado como mapa: es la vista que se
+                         pide cuando hay que entender la estructura de un
+                         vistazo, no editar fila por fila. -->
+                    <button
+                        name="%(chatbot_map_action)d"
+                        type="action"
+                        string="Ver mapa"
+                        icon="fa-sitemap"
+                        display="always"
+                        class="btn-secondary"
+                    />
+                </header>
                 <field name="sequence" widget="handle" />
                 <field name="name" />
                 <field name="code" />
@@ -27,6 +40,12 @@
         <field name="arch" type="xml">
             <form string="Nodo">
                 <header>
+                    <button
+                        name="%(chatbot_map_action)d"
+                        type="action"
+                        string="Ver mapa"
+                        icon="fa-sitemap"
+                    />
                     <button
                         name="action_publish"
                         type="object"

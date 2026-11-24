@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<templates xml:space="preserve">
+    <!-- Mapa del árbol del chatbot: la misma información que la lista, pero
+         dibujada como grafo (la raíz a la izquierda y las ramas hacia la
+         derecha). No usa librerías externas: el árbol se ubica en JS y se
+         pinta con SVG. -->
+    <t t-name="cda_chatbot.ChatbotMap">
+        <div class="o_cda_chatbot_map">
+            <div class="o_cgm_top">
+                <div class="o_cgm_search">
+                    <i class="fa fa-search" aria-hidden="true" />
+                    <input
+                        type="text"
+                        class="form-control form-control-sm"
+                        placeholder="Buscar una opción por etiqueta o código…"
+                        t-model="state.query"
+                    />
+                    <button
+                        type="button"
+                        class="btn btn-sm btn-link o_cgm_clear"
+                        t-if="state.query"
+                        t-on-click="() => (this.state.query = '')"
+                        title="Limpiar la búsqueda"
+                    >
+                        <i class="fa fa-times" />
+                    </button>
+                </div>
+
+                <div class="o_cgm_tools">
+                    <button
+                        type="button"
+                        class="btn btn-sm btn-light o_cgm_toggle"
+                        t-att-class="{'o_cgm_on': state.showInactive}"
+                        t-on-click="() => this.toggleInactive()"
+                        title="Mostrar también los nodos desactivados"
+                    >
+                        <i class="fa fa-eye" />
+                        <span>Inactivos</span>
+                    </button>
+                    <button
+                        type="button"
+                        class="btn btn-sm btn-light"
+                        t-on-click="() => this.expandAll()"
+                        title="Desplegar todo"
+                    >
+                        <i class="fa fa-angle-double-down" />
+                    </button>
+                    <button
+                        type="button"
+                        class="btn btn-sm btn-light"
+                        t-on-click="() => this.collapseAll()"
+                        title="Plegar todo"
+                    >
+                        <i class="fa fa-angle-double-up" />
+                    </button>
+                    <div class="btn-group o_cgm_zoom">
+                        <button
+                            type="button"
+                            class="btn btn-sm btn-light"
+                            t-on-click="() => this.zoom(1 / 1.2)"
+                            title="Alejar"
+                        >
+                            <i class="fa fa-minus" />
+                        </button>
+                        <span class="o_cgm_zoom_label" t-esc="zoomLabel" />
+                        <button
+                            type="button"
+                            class="btn btn-sm btn-light"
+                            t-on-click="() => this.zoom(1.2)"
+                            title="Acercar"
+                        >
+                            <i class="fa fa-plus" />
+                        </button>
+                    </div>
+                    <button
+                        type="button"
+                        class="btn btn-sm btn-light"
+                        t-on-click="() => this.fit()"
+                        title="Ver todo el árbol en pantalla"
+                    >
+                        <i class="fa fa-expand" />
+                    </button>
+                </div>
+
+                <div class="o_cgm_right">
+                    <span class="o_cgm_count" t-esc="countLabel" />
+                    <button
+                        type="button"
+                        class="btn btn-sm btn-link"
+                        t-on-click="() => this.openList()"
+                    >
+                        <i class="fa fa-list" />
+                        <span>Ver lista</span>
+                    </button>
+                    <button
+                        type="button"
+                        class="btn btn-sm btn-primary"
+                        t-on-click="() => this.openPublish()"
+                    >
+                        <i class="fa fa-cloud-upload" />
+                        <span>Publicar</span>
+                    </button>
+                </div>
+            </div>
+
+            <div
+                class="o_cgm_canvas"
+                t-ref="canvas"
+                t-att-class="{'o_cgm_panning': state.panning}"
+                t-on-pointerdown="onPointerDown"
+                t-on-pointermove="onPointerMove"
+                t-on-pointerup="onPointerUp"
+                t-on-pointercancel="onPointerUp"
+            >
+                <div class="o_cgm_hint" t-if="state.loading">
+                    <i class="fa fa-circle-o-notch fa-spin" />
+                    <span>Cargando el árbol…</span>
+                </div>
+                <div
+                    class="o_cgm_hint o_cgm_error"
+                    t-elif="state.error"
+                    t-esc="state.error"
+                />
+                <div class="o_cgm_hint" t-elif="!geom.nodes.length">
+                    <p>No hay nodos para mostrar.</p>
+                    <button
+                        type="button"
+                        class="btn btn-primary btn-sm"
+                        t-on-click="() => this.openList()"
+                    >
+                        Ir a la lista
+                    </button>
+                </div>
+
+                <svg class="o_cgm_svg" t-else="">
+                    <g t-att-transform="transform">
+                        <path
+                            t-foreach="geom.edges"
+                            t-as="edge"
+                            t-key="edge.id"
+                            class="o_cgm_edge"
+                            t-att-class="{'o_cgm_dim': edge.dim}"
+                            t-att-d="edge.d"
+                        />
+                        <g
+                            t-foreach="geom.nodes"
+                            t-as="node"
+                            t-key="node.id"
+                            t-att-class="nodeClass(node)"
+                            t-att-transform="'translate(' + node.x + ' ' + node.y + ')'"
+                            t-on-click="() => this.selectNode(node.id)"
+                            t-on-dblclick="() => this.openNode(node.id)"
+                        >
+                            <title t-esc="node.title" />
+                            <rect
+                                class="o_cgm_box"
+                                x="0"
+                                y="0"
+                                rx="9"
+                                t-att-width="node.w"
+                                t-att-height="node.h"
+                            />
+                            <rect
+                                class="o_cgm_stripe"
+                                x="0"
+                                y="0"
+                                rx="4"
+                                width="4"
+                                t-att-height="node.h"
+                            />
+                            <text class="o_cgm_label" x="16" y="21" t-esc="node.label" />
+                            <text class="o_cgm_meta" x="16" y="36">
+                                <t t-esc="node.kindLabel" />
+                                <t t-if="node.meta"> · <t t-esc="node.meta" /></t>
+                            </text>
+                            <g
+                                class="o_cgm_fold"
+                                t-if="node.kids"
+                                t-on-click.stop="() => this.toggleCollapse(node.id)"
+                            >
+                                <circle
+                                    t-att-cx="node.w + 11"
+                                    t-att-cy="node.h / 2"
+                                    r="10"
+                                />
+                                <text
+                                    t-att-x="node.w + 11"
+                                    t-att-y="node.h / 2 + 4"
+                                    text-anchor="middle"
+                                    t-esc="node.foldLabel"
+                                />
+                            </g>
+                        </g>
+                    </g>
+                </svg>
+
+                <div class="o_cgm_legend" t-if="geom.nodes.length">
+                    <span
+                        t-foreach="kinds"
+                        t-as="kind"
+                        t-key="kind.key"
+                        class="o_cgm_legend_item"
+                    >
+                        <span t-att-class="'o_cgm_dot o_cgm_kind_' + kind.key" />
+                        <span t-esc="kind.label" />
+                    </span>
+                </div>
+            </div>
+
+            <aside class="o_cgm_inspector" t-if="selected">
+                <button
+                    type="button"
+                    class="o_cgm_close"
+                    t-on-click="() => (this.state.selectedId = false)"
+                    title="Cerrar"
+                >
+                    <i class="fa fa-times" />
+                </button>
+                <div class="o_cgm_chip" t-att-class="'o_cgm_kind_' + selected.kind">
+                    <span class="o_cgm_dot" />
+                    <span t-esc="kindLabel(selected.kind)" />
+                </div>
+                <h4 t-esc="selected.name" />
+                <div class="o_cgm_code" t-esc="selected.code" />
+                <div class="o_cgm_path" t-esc="selected.pathLabel" />
+
+                <div class="o_cgm_message" t-esc="selected.message or '(sin mensaje)'" />
+
+                <div class="o_cgm_fact" t-if="selected.url">
+                    <i class="fa fa-link" />
+                    <a t-att-href="selected.url" target="_blank" t-esc="selected.url" />
+                </div>
+                <div class="o_cgm_fact" t-if="selected.phone">
+                    <i class="fa fa-phone" />
+                    <span t-esc="selected.phone" />
+                </div>
+                <div class="o_cgm_fact" t-if="!selected.allowBack">
+                    <i class="fa fa-reply" />
+                    <span>No muestra «volver al menú»</span>
+                </div>
+
+                <div class="o_cgm_inspector_actions">
+                    <button
+                        type="button"
+                        class="btn btn-sm btn-primary"
+                        t-on-click="() => this.openNode(selected.id)"
+                    >
+                        Abrir ficha
+                    </button>
+                </div>
+            </aside>
+        </div>
+    </t>
+</templates>

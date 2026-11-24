@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- El mapa no es un tipo de vista del ORM: es una acción de cliente.
+         El componente vive en static/src/map/chatbot_map.js y dibuja el árbol
+         con SVG (sin librerías externas), leyendo cda.chatbot.node. -->
+    <record id="chatbot_map_action" model="ir.actions.client">
+        <field name="name">Mapa del árbol</field>
+        <field name="tag">cda_chatbot.map</field>
+        <field name="path">chatbot-mapa</field>
+    </record>
+</odoo>

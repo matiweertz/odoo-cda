@@ -76,6 +76,29 @@ edita desde la UI, sin que un `-u` pise los cambios.
 La diferencia importa: un menú vacío **se puede guardar** mientras armás el árbol,
 porque al crearlo todavía no tiene hijos. Lo que no se puede es **publicarlo**.
 
+## Mapa del árbol
+
+La lista sirve para editar fila por fila; el **mapa** sirve para entender la
+estructura de un vistazo. Es una acción de cliente (`cda_chatbot.map`, tag
+`cda_chatbot.map`) que lee `cda.chatbot.node` y dibuja el árbol con SVG, sin
+librerías externas: nada de CDN ni dependencias que se rompan al actualizar.
+
+- Se abre desde **Chatbot → Mapa del árbol**, con el botón **Ver mapa** de la
+  lista y desde la ficha de cualquier nodo.
+- Arranca con el árbol entero encajado en pantalla. Rueda = zoom (centrado en el
+  puntero), arrastrar = mover, **Ver todo** = volver a encajar.
+- Click en un nodo lo selecciona y muestra la ficha al costado (mensaje, link,
+  teléfono, ruta). Doble click abre el formulario del nodo.
+- El buscador resalta las coincidencias por etiqueta o código y apaga el resto.
+- Cada rama se puede plegar: el globito a la derecha del nodo indica cuántas
+  opciones esconde, y el contador de arriba dice cuántos nodos se están viendo.
+- El color de la barra lateral identifica el tipo de nodo; la leyenda está abajo
+  a la izquierda.
+
+Archivos: `static/src/map/chatbot_map.js` (componente OWL y cálculo del layout),
+`chatbot_map.xml` (plantilla), `chatbot_map.scss` (estilos) y
+`views/chatbot_map_views.xml` (la acción).
+
 ## Publicar
 
 `Publicar` compila el árbol activo y guarda una **versión inmutable** en

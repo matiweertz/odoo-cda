@@ -13,6 +13,13 @@
         groups="base.group_system"
     />
     <menuitem
+        id="menu_cda_chatbot_map"
+        name="Mapa del árbol"
+        parent="menu_cda_chatbot"
+        action="chatbot_map_action"
+        sequence="5"
+    />
+    <menuitem
         id="menu_cda_chatbot_node"
         name="Árbol del chatbot"
         parent="menu_cda_chatbot"
