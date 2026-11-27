@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Los avisos al vecino se encolan en mail.mail y los manda el cron
+        "Mail: Email Queue Manager", que de fábrica corre cada 1 hora: el
+        vecino podía esperar hasta una hora para recibir el número del reclamo.
+
+        Ese cron es noupdate (data de `mail`), así que declarar el record acá
+        no lo modifica. Se ajusta por código, que corre en cada instalación y
+        en cada actualización del módulo.
+    -->
+    <data>
+        <function model="cda.claim" name="_configurar_cola_correo"/>
+    </data>
+</odoo>

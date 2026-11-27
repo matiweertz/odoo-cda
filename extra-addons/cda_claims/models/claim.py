@@ -299,6 +299,37 @@ class CdaClaim(models.Model):
             or "atencionalusuario@caminosdelaconcagua.com.ar"
         )
 
+    @api.model
+    def _configurar_cola_correo(self):
+        """Deja la cola de correo saliendo cada 10 minutos.
+
+        El cron "Mail: Email Queue Manager" viene de fábrica cada 1 hora y está
+        declarado con noupdate, así que no se puede pisar desde un data común:
+        se ajusta por código en cada instalación/actualización del módulo.
+        También se adelanta el próximo envío, porque cambiar el intervalo no
+        reprograma el cron por sí solo.
+        """
+        cron = self.env.ref(
+            "mail.ir_cron_mail_scheduler_action", raise_if_not_found=False
+        )
+        if not cron:
+            _logger.warning(
+                "No se encontró el cron de la cola de correo; no se ajustó el intervalo."
+            )
+            return
+        vals = {"interval_number": 10, "interval_type": "minutes"}
+        if cron.interval_number != vals["interval_number"] or (
+            cron.interval_type != vals["interval_type"]
+        ):
+            vals["nextcall"] = fields.Datetime.now()
+        cron.sudo().write(vals)
+        _logger.info(
+            "Cola de correo cada %s %s (próximo envío: %s)",
+            cron.interval_number,
+            cron.interval_type,
+            cron.nextcall,
+        )
+
     def _saludo_denunciante(self):
         nombre = (self.den_nombre or "").strip()
         return f"Hola {nombre}:" if nombre else "Hola:"
@@ -308,8 +339,8 @@ class CdaClaim(models.Model):
 
         No envía en el momento a propósito: si el SMTP está lento, Odoo espera
         60 s y eso corta el alta del reclamo. Se deja en la cola de correo y la
-        manda el cron "Email Queue Manager" (Ajustes → Técnico → Acciones
-        planificadas, para bajarle el intervalo).
+        manda el cron "Email Queue Manager", que este módulo deja cada 10
+        minutos (ver data/mail_cron_data.xml).
 
         Devuelve True si quedó encolado.
         """
@@ -332,7 +363,8 @@ class CdaClaim(models.Model):
                 "body_html": html,
                 "model": self._name,
                 "res_id": self.id,
-                "auto_delete": True,
+                # False: el enviado queda en Correos electrónicos como historial.
+                "auto_delete": False,
             }
         )
         self.message_post(
@@ -359,7 +391,7 @@ class CdaClaim(models.Model):
                 "title": "Aviso en cola" if encolado else "No se pudo encolar",
                 "message": (
                     f"El aviso a {self.email} quedó en la cola de correo y sale en "
-                    "los próximos minutos."
+                    "los próximos 10 minutos."
                     if encolado
                     else "No se pudo preparar el aviso. Revisá la configuración en "
                     "Ajustes → Servidores de correo saliente."
@@ -402,7 +434,8 @@ class CdaClaim(models.Model):
                 "body_html": html,
                 "model": self._name,
                 "res_id": self.id,
-                "auto_delete": True,
+                # False: el enviado queda en Correos electrónicos como historial.
+                "auto_delete": False,
             }
         )
         self.message_post(

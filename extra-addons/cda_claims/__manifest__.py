@@ -1,6 +1,6 @@
 {
     "name": "CDA Reclamos",
-    "version": "19.0.1.15.0",
+    "version": "19.0.1.16.0",
     "summary": "Reclamos de Caminos del Aconcagua",
     "description": """
 GestiÃ³n de reclamos de Caminos del Aconcagua.
@@ -23,6 +23,7 @@ La API REST vive en el mÃ³dulo cda_api, que autentica con API keys de res.user
         "data/claim_type_data.xml",
         "data/claim_taxonomy_data.xml",
         "data/crane_type_data.xml",
+        "data/mail_cron_data.xml",
         "views/claim_views.xml",
         "views/claim_frm_views.xml",
         "views/claim_siniestro_views.xml",
