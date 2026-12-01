@@ -100,6 +100,10 @@
                             <field name="closed" invisible="1" />
                         </group>
                         <group string="Contacto" name="claim_contact">
+                            <!-- Es el mismo campo que "1. Datos del denunciante"
+                                 del formulario de reclamo: se edita en cualquiera
+                                 de los dos lados y queda sincronizado. -->
+                            <field name="den_nombre" />
                             <field name="phone" widget="phone" />
                             <field name="email" widget="email" />
                             <field name="address" />
