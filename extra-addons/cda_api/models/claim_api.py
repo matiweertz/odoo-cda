@@ -68,6 +68,11 @@ UPDATE_FIELDS = frozenset(
         "address",
         "external_ref",
         "claim_type",
+        # La planilla de denuncia manda siempre el par subtipo/detalle, tanto
+        # al crear como al completar un reclamo existente. Sin esto, el PATCH
+        # se rechazaba con "Campos desconocidos: detail, subtype".
+        "subtype",
+        "detail",
         "entry_code",
         "stage_id",
         "user_id",
@@ -162,6 +167,7 @@ class CdaClaimApi(models.AbstractModel):
     ) -> dict[str, Any]:
         claim = self._claim(claim_id)
         vals = self._update_vals(payload)
+        vals.update(self._update_subtype_vals(claim, payload, vals))
         if not vals:
             raise ClaimApiError("No hay campos válidos para actualizar.")
         changes = self._changes(claim, vals)
@@ -171,6 +177,31 @@ class CdaClaimApi(models.AbstractModel):
                 body=self._updated_note(changes, origin), subtype_xmlid="mail.mt_note"
             )
         return self._serialize_detail(claim)
+
+    def _update_subtype_vals(
+        self, claim: Any, payload: dict[str, Any], vals: dict[str, Any]
+    ) -> dict[str, Any]:
+        """Resuelve subtype/detail cuando llegan en una actualización.
+
+        Se resuelven contra el tipo que quede luego del PATCH: si el payload
+        trae claim_type, manda ese; si no, el que ya tiene el reclamo.
+        """
+        subtype = self._text(payload.get("subtype"))
+        detail = self._text(payload.get("detail"))
+        if not subtype and not detail:
+            return {}
+        if not subtype:
+            raise ClaimApiError("detail requiere subtype.")
+        type_id = vals.get("claim_type_id") or claim.claim_type_id.id
+        if not type_id:
+            raise ClaimApiError(
+                "El reclamo no tiene tipo de reclamo: no se puede asignar subtipo."
+            )
+        subtype_id = self._resolve_subtype(int(type_id), subtype)
+        return {
+            "subtype_id": subtype_id,
+            "detail_id": self._resolve_detail(subtype_id, detail) if detail else False,
+        }
 
     def claim_types(self) -> list[dict[str, Any]]:
         records = self.env[CLAIM_TYPE_MODEL].search([])
