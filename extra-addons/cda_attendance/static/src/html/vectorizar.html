@@ -1,0 +1,161 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+            <head>
+                <meta charset="utf-8" />
+                <meta name="viewport" content="width=device-width, initial-scale=1" />
+                <title>Vectorizar rostros</title>
+                <style>
+                    :root {
+                        --navy: #0a2540;
+                        --oro: #f5a623;
+                        --texto: #1f2937;
+                        --suave: #6b7280;
+                        --borde: #e5e7eb;
+                        --ok: #047857;
+                        --error: #b91c1c;
+                    }
+                    * { box-sizing: border-box; }
+                    body {
+                        margin: 0;
+                        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+                        color: var(--texto);
+                        background: #f3f6fa;
+                    }
+                    header { background: var(--navy); color: #fff; padding: 18px 28px; }
+                    header h1 { margin: 0; font-size: 20px; font-weight: 600; }
+                    header p { margin: 6px 0 0; font-size: 13px; opacity: 0.75; max-width: 80ch; }
+                    main { max-width: 900px; margin: 0 auto; padding: 22px 20px 60px; }
+                    .barra {
+                        display: flex;
+                        align-items: center;
+                        gap: 12px;
+                        flex-wrap: wrap;
+                        margin-bottom: 18px;
+                    }
+                    .contador { font-size: 14px; color: var(--suave); margin-right: auto; }
+                    .volver {
+                        background: transparent;
+                        border-color: transparent;
+                        color: var(--suave);
+                        padding: 9px 4px;
+                    }
+                    .volver:hover { color: var(--navy); }
+                    .contador strong { color: var(--texto); }
+                    button {
+                        font: inherit;
+                        border-radius: 8px;
+                        border: 1px solid var(--borde);
+                        background: #fff;
+                        padding: 9px 16px;
+                        cursor: pointer;
+                    }
+                    button:hover:not(:disabled) { border-color: #c7d2de; }
+                    button:disabled { opacity: 0.5; cursor: not-allowed; }
+                    button.principal {
+                        background: var(--oro);
+                        border-color: var(--oro);
+                        color: #3a2600;
+                        font-weight: 600;
+                    }
+                    .tarjeta {
+                        background: #fff;
+                        border: 1px solid var(--borde);
+                        border-radius: 12px;
+                        overflow: hidden;
+                    }
+                    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+                    th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--borde); }
+                    th {
+                        font-size: 11px;
+                        letter-spacing: 0.06em;
+                        text-transform: uppercase;
+                        color: var(--suave);
+                        background: #fafbfd;
+                    }
+                    tr:last-child td { border-bottom: 0; }
+                    td img {
+                        width: 44px;
+                        height: 44px;
+                        object-fit: cover;
+                        border-radius: 8px;
+                        border: 1px solid var(--borde);
+                        display: block;
+                    }
+                    .estado { font-size: 12.5px; }
+                    .estado.ok { color: var(--ok); font-weight: 600; }
+                    .estado.error { color: var(--error); font-weight: 600; }
+                    .estado.proceso { color: var(--suave); }
+                    .vacio { padding: 28px 16px; text-align: center; color: var(--suave); font-size: 14px; }
+                    .progreso {
+                        height: 6px;
+                        border-radius: 999px;
+                        background: #e6ecf3;
+                        overflow: hidden;
+                        margin: 16px 0 4px;
+                        display: none;
+                    }
+                    .progreso.visible { display: block; }
+                    .progreso span {
+                        display: block;
+                        height: 100%;
+                        width: 0;
+                        background: var(--oro);
+                        transition: width 180ms ease;
+                    }
+                    .nota { margin-top: 14px; font-size: 12px; color: var(--suave); }
+                </style>
+            </head>
+            <body>
+                <header>
+                    <h1>Vectorizar rostros</h1>
+                    <p>
+                        Revisa las fotos de referencia que todavía no tienen vector y las
+                        procesa. El cálculo se hace en este navegador con el mismo modelo que
+                        usa la terminal: la imagen no se envía a ningún servidor externo.
+                    </p>
+                </header>
+
+                <main>
+                    <div class="barra">
+                        <button type="button" class="volver" onclick="history.back()">
+                            ← Volver
+                        </button>
+                        <span class="contador" id="contador">Cargando…</span>
+                        <button type="button" id="recargar">Actualizar lista</button>
+                        <button type="button" id="vectorizar" class="principal" disabled="disabled">
+                            Vectorizar
+                        </button>
+                    </div>
+
+                    <div class="progreso" id="progreso"><span id="progreso-barra"></span></div>
+
+                    <div class="tarjeta">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="width: 70px">Foto</th>
+                                    <th>Empleado</th>
+                                    <th style="width: 90px">Versión</th>
+                                    <th style="width: 190px">Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="filas">
+                                <tr>
+                                    <td colspan="4" class="vacio">Cargando…</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <p class="nota">
+                        Se guarda el vector de cada foto y la versión del modelo. Si no se
+                        detecta una cara, la fila queda marcada y la foto no se usa para
+                        marcar hasta que se reemplace.
+                    </p>
+                </main>
+
+                <script src="/cda_attendance/static/lib/face-api.js"></script>
+                <script src="/cda_attendance/static/src/js/vectorizar.js?v=2"></script>
+            </body>
+        </html>
+

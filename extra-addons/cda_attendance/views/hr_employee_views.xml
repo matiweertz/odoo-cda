@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_employee_form_attendance" model="ir.ui.view">
+        <field name="name">hr.employee.form.attendance</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Asistencia" name="cda_attendance" groups="cda_attendance.group_cda_attendance_user">
+                    <group>
+                        <group string="Hoy">
+                            <field name="attendance_today" />
+                            <field name="face_state" widget="badge" />
+                        </group>
+                        <group string="Horas">
+                            <field name="hours_today" widget="float_time" />
+                            <field name="hours_week" widget="float_time" />
+                            <field name="hours_month" widget="float_time" />
+                        </group>
+                    </group>
+                    <field name="attendance_today_ids" readonly="1">
+                        <list>
+                            <field name="check_in" />
+                            <field name="check_out" />
+                            <field name="worked_hours" widget="float_time" />
+                            <field name="method" />
+                            <field name="score" />
+                        </list>
+                    </field>
+                    <div class="mt-2">
+                        <button
+                            name="action_open_attendance"
+                            type="object"
+                            string="Ver todas las marcaciones"
+                            class="btn-link"
+                            icon="fa-external-link"
+                        />
+                    </div>
+                </page>
+
+                <page string="Rostro" name="cda_face" groups="cda_attendance.group_cda_attendance_user">
+                    <group>
+                        <group string="Estado">
+                            <field name="face_state" widget="badge" />
+                            <field name="face_model_version" />
+                            <field name="face_recompute" />
+                        </group>
+                        <group string="Mantenimiento">
+                            <button
+                                name="action_invalidar_vectores"
+                                type="object"
+                                string="Invalidar vectores"
+                                class="btn-secondary"
+                                confirm="Se borran los vectores guardados y la terminal tiene que volver a enrolar. ¿Seguir?"
+                            />
+                        </group>
+                    </group>
+                    <field name="face_ids" context="{'default_employee_id': id}">
+                        <list>
+                            <field name="sequence" widget="handle" />
+                            <field
+                                name="image"
+                                widget="image"
+                                options="{'size': [0, 60]}"
+                            />
+                            <field name="quality" widget="progressbar" />
+                            <field name="model_version" />
+                            <field name="active" widget="boolean_toggle" />
+                        </list>
+                    </field>
+                </page>
+
+                <page string="Cuadrillas" name="cda_fronts" groups="cda_attendance.group_cda_attendance_user">
+                    <field name="cda_front_ids" readonly="1">
+                        <list>
+                            <field name="code" />
+                            <field name="name" />
+                            <field name="vehicle" />
+                            <field name="destination" />
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>
+

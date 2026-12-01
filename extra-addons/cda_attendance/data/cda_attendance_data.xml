@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <data noupdate="1">
+        <record id="param_auto_close_hours" model="ir.config_parameter">
+            <field name="key">cda_attendance.auto_close_hours</field>
+            <field name="value">8</field>
+        </record>
+        <record id="param_auto_close_grace" model="ir.config_parameter">
+            <field name="key">cda_attendance.auto_close_grace</field>
+            <field name="value">15</field>
+        </record>
+    </data>
+
+    <!--
+        Cierre nocturno: todos los días a las 23:00 UTC (20:00 en Argentina).
+        A las jornadas abiertas se les pone como salida la entrada + 8 h.
+    -->
+    <record id="ir_cron_cda_attendance_autoclose" model="ir.cron">
+        <field name="name">Asistencias: cierre nocturno sin salida</field>
+        <field name="model_id" ref="hr_attendance.model_hr_attendance" />
+        <field name="state">code</field>
+        <field name="code">model._cda_cerrar_jornadas()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field
+            name="nextcall"
+            eval="(datetime.now() + timedelta(days=1)).replace(hour=23, minute=0, second=0, microsecond=0)"
+        />
+        <field name="active" eval="True" />
+    </record>
+
+    <!--
+        Revisa una vez por semana las fotos de referencia sin vector y le deja
+        la tarea al responsable. El vector lo calcula el navegador (face-api),
+        así que el cron no puede vectorizar solo: avisa y asigna.
+    -->
+    <record id="ir_cron_cda_attendance_vectores" model="ir.cron">
+        <field name="name">Asistencias: fotos sin vector (revisión semanal)</field>
+        <field name="model_id" ref="model_cda_employee_face" />
+        <field name="state">code</field>
+        <field name="code">model._cda_revisar_vectores()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">weeks</field>
+        <field name="active" eval="True" />
+    </record>
+</odoo>

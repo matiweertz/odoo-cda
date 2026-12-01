@@ -1,0 +1,76 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!--
+        `hr_attendance` trae su propio menú raíz ("Asistencias") al instalarse
+        como dependencia. Se archiva para no tener dos entradas: el menú de este
+        módulo ya cubre marcaciones, cuadrillas y terminales.
+
+        No se borra: si hace falta la configuración nativa (ajustes de quiosco,
+        horas extra), se reactiva desde Ajustes → Técnico → Interfaz de usuario
+        → Elementos de menú, o se comenta este registro.
+    -->
+    <record id="hr_attendance.menu_hr_attendance_root" model="ir.ui.menu">
+        <field name="active" eval="False" />
+    </record>
+
+    <!-- La acción va antes que el menú que la usa: el XML se procesa en orden. -->
+    <record id="action_cda_vectorizar_url" model="ir.actions.act_url">
+        <field name="name">Vectorizar rostros</field>
+        <field name="url">/cda_attendance/static/src/html/vectorizar.html</field>
+        <field name="target">self</field>
+    </record>
+
+    <record id="action_cda_vectorizar_client" model="ir.actions.client">
+        <field name="name">Vectorizar rostros</field>
+        <field name="tag">cda_attendance.vectorizar</field>
+    </record>
+
+    <menuitem
+        id="menu_cda_attendance_root"
+        name="Asistencia"
+        sequence="45"
+        web_icon="cda_attendance,static/description/icon.png"
+        groups="cda_attendance.group_cda_attendance_user"
+    />
+
+    <menuitem
+        id="menu_cda_attendance_records"
+        name="Marcaciones"
+        parent="menu_cda_attendance_root"
+        action="action_cda_attendance"
+        sequence="10"
+    />
+
+    <menuitem
+        id="menu_cda_attendance_fronts"
+        name="Cuadrillas"
+        parent="menu_cda_attendance_root"
+        action="action_cda_work_front"
+        sequence="20"
+    />
+
+    <menuitem
+        id="menu_cda_attendance_devices"
+        name="Terminales"
+        parent="menu_cda_attendance_root"
+        action="action_cda_attendance_device"
+        sequence="30"
+    />
+
+    <menuitem
+        id="menu_cda_attendance_config"
+        name="Configuración"
+        parent="menu_cda_attendance_root"
+        sequence="90"
+        groups="cda_attendance.group_cda_attendance_manager"
+    />
+
+    <menuitem
+        id="menu_cda_attendance_vectorizar"
+        name="Vectorizar rostros"
+        parent="menu_cda_attendance_config"
+        action="action_cda_vectorizar_url"
+        sequence="10"
+    />
+</odoo>
+

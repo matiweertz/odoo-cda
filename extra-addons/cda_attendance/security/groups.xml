@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="module_category_cda_attendance" model="ir.module.category">
+        <field name="name">Asistencias</field>
+        <field name="description">Acceso al control de asistencia facial.</field>
+        <field name="sequence">19</field>
+    </record>
+
+    <record id="privilege_cda_attendance" model="res.groups.privilege">
+        <field name="name">Asistencias</field>
+        <field name="category_id" ref="module_category_cda_attendance" />
+        <field name="sequence">10</field>
+    </record>
+
+    <record id="group_cda_attendance_user" model="res.groups">
+        <field name="name">Operador</field>
+        <field name="privilege_id" ref="privilege_cda_attendance" />
+        <field name="sequence">10</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]" />
+        <field name="comment">Puede ver marcaciones, terminales y cuadrillas.</field>
+    </record>
+
+    <record id="group_cda_attendance_supervisor" model="res.groups">
+        <field name="name">Supervisor</field>
+        <field name="privilege_id" ref="privilege_cda_attendance" />
+        <field name="sequence">20</field>
+        <field name="implied_ids" eval="[(4, ref('group_cda_attendance_user'))]" />
+        <field name="comment">Además, corrige marcaciones y edita el rostro del empleado.</field>
+    </record>
+
+    <record id="group_cda_attendance_manager" model="res.groups">
+        <field name="name">Manager</field>
+        <field name="privilege_id" ref="privilege_cda_attendance" />
+        <field name="sequence">30</field>
+        <field name="implied_ids" eval="[(4, ref('group_cda_attendance_supervisor'))]" />
+        <field name="comment">Configura terminales, PIN, tokens y cuadrillas.</field>
+        <field
+            name="user_ids"
+            eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"
+        />
+    </record>
+</odoo>

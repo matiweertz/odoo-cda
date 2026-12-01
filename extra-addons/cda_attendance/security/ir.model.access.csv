@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_cda_employee_face_user,cda.employee.face user,model_cda_employee_face,cda_attendance.group_cda_attendance_user,1,0,0,0
+access_cda_employee_face_supervisor,cda.employee.face supervisor,model_cda_employee_face,cda_attendance.group_cda_attendance_supervisor,1,1,1,1
+access_cda_employee_face_manager,cda.employee.face manager,model_cda_employee_face,cda_attendance.group_cda_attendance_manager,1,1,1,1
+access_cda_attendance_device_user,cda.attendance.device user,model_cda_attendance_device,cda_attendance.group_cda_attendance_user,1,0,0,0
+access_cda_attendance_device_manager,cda.attendance.device manager,model_cda_attendance_device,cda_attendance.group_cda_attendance_manager,1,1,1,1
+access_cda_work_front_user,cda.work.front user,model_cda_work_front,cda_attendance.group_cda_attendance_user,1,0,0,0
+access_cda_work_front_manager,cda.work.front manager,model_cda_work_front,cda_attendance.group_cda_attendance_manager,1,1,1,1

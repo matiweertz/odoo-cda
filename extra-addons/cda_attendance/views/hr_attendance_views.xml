@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_cda_attendance_list" model="ir.ui.view">
+        <field name="name">cda.hr.attendance.list</field>
+        <field name="model">hr.attendance</field>
+        <field name="arch" type="xml">
+            <list string="Marcaciones">
+                <field name="employee_id" />
+                <field name="check_in" />
+                <field name="check_out" />
+                <field name="worked_hours" widget="float_time" />
+                <field name="method" />
+                <field name="score" />
+                <field name="front_id" />
+                <field name="device_id" />
+                <field name="out_of_front" optional="show" />
+                <field name="auto_closed" optional="show" />
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cda_attendance_form" model="ir.ui.view">
+        <field name="name">cda.hr.attendance.form</field>
+        <field name="model">hr.attendance</field>
+        <field name="arch" type="xml">
+            <form string="Marcación">
+                <sheet>
+                    <group>
+                        <group string="Marcación">
+                            <field name="employee_id" />
+                            <field name="check_in" />
+                            <field name="check_out" />
+                            <field name="worked_hours" widget="float_time" />
+                        </group>
+                        <group string="Validación">
+                            <field name="method" />
+                            <field name="score" />
+                            <field name="face_id" />
+                            <field name="device_id" />
+                            <field name="front_id" />
+                            <field name="out_of_front" />
+                        </group>
+                    </group>
+                    <group string="Cierre automático">
+                        <field name="auto_closed" />
+                        <field
+                            name="auto_close_reason"
+                            invisible="not auto_closed"
+                        />
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cda_attendance_search" model="ir.ui.view">
+        <field name="name">cda.hr.attendance.search</field>
+        <field name="model">hr.attendance</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id" />
+                <field name="front_id" />
+                <field name="device_id" />
+                <filter
+                    name="fuera_de_cuadrilla"
+                    string="Fuera de cuadrilla"
+                    domain="[('out_of_front', '=', True)]"
+                />
+                <filter
+                    name="cierre_automatico"
+                    string="Cierre automático"
+                    domain="[('auto_closed', '=', True)]"
+                />
+                <filter
+                    name="sin_salida"
+                    string="Sin salida"
+                    domain="[('check_out', '=', False)]"
+                />
+                <filter
+                    name="por_facial"
+                    string="Reconocimiento facial"
+                    domain="[('method', '=', 'face')]"
+                />
+                <group>
+                    <filter
+                        name="group_employee"
+                        string="Empleado"
+                        context="{'group_by': 'employee_id'}"
+                    />
+                    <filter
+                        name="group_front"
+                        string="Cuadrilla"
+                        context="{'group_by': 'front_id'}"
+                    />
+                    <filter
+                        name="group_method"
+                        string="Método"
+                        context="{'group_by': 'method'}"
+                    />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cda_attendance" model="ir.actions.act_window">
+        <field name="name">Marcaciones</field>
+        <field name="res_model">hr.attendance</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_cda_attendance_search" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Todavía no hay marcaciones</p>
+            <p>Las marcaciones las crea la terminal cuando el empleado se valida.</p>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!--
+        Solapas de la ficha del empleado que no se usan en Caminos del Aconcagua.
+        Se ocultan con `invisible` en lugar de borrarlas: si algún día hace falta
+        la nómina, alcanza con sacar este archivo del manifest.
+
+        Las dos páginas vienen del módulo base `hr`, así que existen siempre:
+        payroll_information (Nómina) y hr_settings (Ajustes).
+    -->
+    <record id="view_employee_form_sin_nomina_ni_ajustes" model="ir.ui.view">
+        <field name="name">hr.employee.form.sin.nomina.ni.ajustes</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='payroll_information']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//page[@name='hr_settings']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>
