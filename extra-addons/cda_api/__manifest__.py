@@ -15,7 +15,7 @@ idempotente por external_ref y actualización parcial. Documentación en
     "author": "Watson",
     "license": "AGPL-3",
     "category": "Services/Helpdesk",
-    "depends": ["cda_claims"],
+    "depends": ["cda_claims", "cda_attendance"],
     "data": [
         "views/api_views.xml",
     ],

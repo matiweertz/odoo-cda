@@ -19,7 +19,7 @@ autenticación Bearer del backoffice.
     "author": "Watson",
     "license": "AGPL-3",
     "category": "Human Resources/Attendances",
-    "depends": ["hr", "hr_attendance", "cda_api"],
+    "depends": ["hr", "hr_attendance"],
     "data": [
         "security/groups.xml",
         "security/ir_rules.xml",

@@ -1,9 +1,9 @@
 from odoo import http
 from odoo.http import request
 
-from odoo.addons.cda_api.controllers.auth import api_user
+from .auth import api_user
 
-from ..models.attendance_api import AttendanceApiError
+from odoo.addons.cda_attendance.models.attendance_api import AttendanceApiError
 
 API = "/api/v1/attendance"
 
@@ -15,7 +15,7 @@ def _error(exc: AttendanceApiError):
 
 
 class CdaAttendanceBackoffice(http.Controller):
-    """Endpoints para la web de gestión (Bearer de cda_api)."""
+    """Endpoints de asistencia para la web de gestión (Bearer)."""
 
     @http.route(
         f"{API}/enroll/<int:employee_id>",

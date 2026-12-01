@@ -29,53 +29,19 @@ odoo-bin -c odoo.conf -d <db> -i cda_attendance --stop-after-init
 
 ## API
 
-Todo bajo `/api/v1/attendance`. El kiosco se autentica con su token de equipo y una
-sesión (`X-Session-Token`); el backoffice, con el Bearer de `cda_api`.
+Los endpoints **no** viven en este módulo: están en `cda_api` (módulo de API REST
+del proyecto), que depende de este:
 
-| Método | Ruta | Auth | Qué hace |
-|---|---|---|---|
-| `POST` | `/session` | token de equipo | `{device_token, pin}` → `session_token` (8 h) |
-| `DELETE` | `/session` | sesión | Cierra la sesión |
-| `GET` | `/lookup?dni=` | sesión | Empleado, sus vectores y su cuadrilla |
-| `POST` | `/mark` | sesión | Registra entrada o salida |
-| `GET` | `/faces/sync?since=` | sesión | Vectores nuevos o modificados |
-| `GET` | `/day` | sesión | Marcaciones del día de la cuadrilla (pantalla del kiosco) |
-| `GET` | `/health` | sesión | Estado, versión del modelo y umbral |
-| `POST` | `/enroll/<employee_id>` | Bearer | Carga fotos + vectores desde la web |
-| `GET` | `/report?from=&to=` | Bearer | Marcaciones del rango |
+| Archivo | Qué expone |
+| --- | --- |
+| `cda_api/controllers/attendance_kiosk.py` | `/api/v1/attendance/{session,lookup,mark,faces/sync,day,health}` |
+| `cda_api/controllers/attendance_backoffice.py` | `/api/v1/attendance/{enroll,report}` |
 
-### Notas de contrato
+La lógica (validación del PIN, búsqueda por DNI, alta de la marcación) está acá, en
+`models/attendance_api.py`; los controladores sólo traducen HTTP a esas llamadas.
 
-- `/lookup` devuelve los vectores y una **miniatura en base64** de cada foto
-  (`data:image/jpeg;base64,...`). La tablet no tiene sesión de Odoo, así que
-  `/web/image` le responde 403: la foto viaja en el payload.
-- La distancia se mide en la tablet; Odoo sólo guarda el `score` que informa la terminal.
-
-### Ejemplo
-
-```bash
-# 1. abrir sesión
-curl -X POST http://localhost:8069/api/v1/attendance/session \
-  -H "Content-Type: application/json" \
-  -d '{"device_token": "TAB-01-…", "pin": "123456"}'
-
-# 2. buscar el empleado
-curl -H "X-Session-Token: $TOKEN" \
-  "http://localhost:8069/api/v1/attendance/lookup?dni=30111222"
-
-# 3. marcar
-curl -X POST http://localhost:8069/api/v1/attendance/mark \
-  -H "X-Session-Token: $TOKEN" -H "Content-Type: application/json" \
-  -d '{"employee_id": 42, "score": 0.21, "method": "face"}'
-```
-
-### Códigos de error
-
-`device_token_invalido`, `sesion_invalida`, `pin_invalido`, `pin_bloqueado`,
-`dni_invalido`, `empleado_no_encontrado`, `duplicado`, `sin_fotos`, `vector_invalido`.
-
-Los dos que importan al kiosco son `duplicado` (409, ya marcó hace menos de 2 minutos) y
-`empleado_no_encontrado` (404, DNI que no existe).
+Este módulo depende únicamente de `hr` y `hr_attendance` (ambos del core): instalar
+asistencias **no** arrastra reclamos ni ningún otro módulo del proyecto.
 
 ## Reglas
 

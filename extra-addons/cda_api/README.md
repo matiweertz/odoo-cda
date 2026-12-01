@@ -93,3 +93,19 @@ Formato uniforme `{"detail": "...", "code": "..."}`, incluso en los fallos de au
 - `PATCH` y `POST` no usan CSRF: la autenticación es por Bearer, no por cookie.
 - Idempotencia: `POST` busca por `external_ref`; si hay carrera, cae en un savepoint y devuelve el existente.
 - El servidor no setea CORS: si el front es otro origen, usar el proxy de siempre o `--cors` de Odoo.
+
+## Asistencias
+
+`cda_api` es la capa REST del proyecto: además de reclamos expone la API del
+kiosco de asistencias.
+
+| Archivo | Rutas |
+| --- | --- |
+| `controllers/attendance_kiosk.py` | `POST /api/v1/attendance/session`, `DELETE /api/v1/attendance/session`, `GET /api/v1/attendance/lookup`, `POST /api/v1/attendance/mark`, `GET /api/v1/attendance/faces/sync`, `GET /api/v1/attendance/day`, `GET /api/v1/attendance/health` |
+| `controllers/attendance_backoffice.py` | `POST /api/v1/attendance/enroll/<employee_id>`, `GET /api/v1/attendance/report` |
+
+Las rutas del kiosco se autentican con `X-Session-Token` (token de equipo + PIN);
+las del backoffice, con el Bearer de API key que ya usa el módulo.
+
+Los controladores no tienen lógica de negocio: llaman a `cda.attendance.api`
+(`cda_attendance/models/attendance_api.py`).

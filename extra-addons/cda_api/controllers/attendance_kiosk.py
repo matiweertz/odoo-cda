@@ -1,7 +1,7 @@
 from odoo import http
 from odoo.http import request
 
-from ..models.attendance_api import AttendanceApiError
+from odoo.addons.cda_attendance.models.attendance_api import AttendanceApiError
 
 API = "/api/v1/attendance"
 SESION_HEADER = "X-Session-Token"
