@@ -194,6 +194,19 @@ class CdaAttendanceDevice(models.Model):
         return device
 
     @api.model
+    def _por_codigo(self, codigo):
+        """Terminal por su código visible (el de la ficha), sin secreto.
+
+        El código identifica la tablet; el PIN es lo que autentica al operador.
+        Así una misma imagen sirve para todas las terminales.
+        """
+        if not codigo:
+            return self.browse()
+        return self.sudo().search(
+            [("code", "=", str(codigo).strip()), ("active", "=", True)], limit=1
+        )
+
+    @api.model
     def _por_token(self, token: str):
         """Terminal dueña de un token de equipo.
 

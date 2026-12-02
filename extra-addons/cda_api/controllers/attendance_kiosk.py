@@ -36,10 +36,17 @@ class CdaAttendanceKiosk(http.Controller):
         methods=["POST"],
     )
     def session(self, **payload):
-        """Abre la sesión del operador: token de equipo + PIN."""
+        """Abre la sesión del operador.
+
+        La terminal se identifica por su código (`device_code`, el que está en
+        la ficha de la terminal) y el operador pone el PIN. `device_token` se
+        sigue aceptando para las terminales que ya lo tienen.
+        """
         try:
             result = _api().abrir_sesion(
-                payload.get("device_token"), payload.get("pin")
+                token=payload.get("device_token"),
+                pin=payload.get("pin"),
+                codigo=payload.get("device_code"),
             )
         except AttendanceApiError as exc:
             return _error(exc)

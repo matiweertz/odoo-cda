@@ -40,11 +40,23 @@ class CdaAttendanceApi(models.AbstractModel):
 
     # ------------------------------------------------------------- terminal
     @api.model
+    def _device_por_codigo(self, codigo):
+        """Terminal por su código visible (el de la ficha), sin secreto."""
+        device = self.env["cda.attendance.device"]._por_codigo(codigo or "")
+        if not device:
+            raise AttendanceApiError(
+                "La terminal no está identificada. Revisá el código en la tablet.",
+                status=401,
+                code="device_token_invalido",
+            )
+        return device
+
+    @api.model
     def _device_por_token(self, token):
         device = self.env["cda.attendance.device"]._por_token(token or "")
         if not device:
             raise AttendanceApiError(
-                "El token de la terminal no es válido.",
+                "La terminal no está identificada. Revisá el código en la tablet.",
                 status=401,
                 code="device_token_invalido",
             )
@@ -63,8 +75,14 @@ class CdaAttendanceApi(models.AbstractModel):
 
     # -------------------------------------------------------------- sesión
     @api.model
-    def abrir_sesion(self, token, pin):
-        device = self._device_por_token(token)
+    def abrir_sesion(self, token=None, pin=None, codigo=None):
+        """Abre la sesión del kiosco.
+
+        La terminal se identifica por su código (000999), que no es secreto; el
+        PIN es lo que autentica al operador. El token de equipo se sigue
+        aceptando para las terminales que ya lo tienen configurado.
+        """
+        device = self._device_por_codigo(codigo) if codigo else self._device_por_token(token)
 
         if device._pin_bloqueado():
             restante = int((device.pin_blocked_until - fields.Datetime.now()).total_seconds())
