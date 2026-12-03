@@ -1,6 +1,6 @@
 {
     "name": "CDA Asistencias",
-    "version": "19.0.1.3.0",
+    "version": "19.0.1.4.0",
     "summary": "Control de asistencia con reconocimiento facial",
     "description": """
 Asistencias de Caminos del Aconcagua.
@@ -41,3 +41,4 @@ autenticación Bearer del backoffice.
     "installable": True,
     "application": False,
 }
+
