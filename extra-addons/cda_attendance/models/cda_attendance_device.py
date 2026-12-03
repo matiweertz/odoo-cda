@@ -86,26 +86,6 @@ class CdaAttendanceDevice(models.Model):
     )
 
     # ---------------------------------------------------------------- token
-    def action_generar_token(self):
-        """Genera un token nuevo y lo muestra una sola vez."""
-        self.ensure_one()
-        token = f"{self.code}-{secrets.token_urlsafe(24)}"
-        sal = secrets.token_hex(16)
-        self.write(
-            {
-                "token_hash": _hash(token, sal),
-                "token_salt": sal,
-                "token_last4": token[-4:],
-                "session_hash": False,
-                "session_expires": False,
-            }
-        )
-        _logger.info("Terminal %s: token regenerado", self.code)
-        return self._notificar(
-            "Token generado",
-            f"Copiá el token ahora, no se vuelve a mostrar:\n\n{token}",
-        )
-
     def _verificar_token(self, token: str) -> bool:
         self.ensure_one()
         if not self.token_hash or not self.token_salt:

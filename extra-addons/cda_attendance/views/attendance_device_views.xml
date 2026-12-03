@@ -22,13 +22,6 @@
             <form string="Terminal">
                 <header>
                     <button
-                        name="action_generar_token"
-                        type="object"
-                        string="Generar token"
-                        class="btn-primary"
-                        groups="cda_attendance.group_cda_attendance_manager"
-                    />
-                    <button
                         name="action_cerrar_sesion"
                         type="object"
                         string="Cerrar sesión"
@@ -50,7 +43,7 @@
                     </div>
                     <group>
                         <group string="Terminal">
-                            <field name="code" placeholder="TAB-01" />
+                            <field name="code" placeholder="000999" />
                             <field name="front_id" />
                             <field
                                 name="score_threshold"
@@ -61,9 +54,6 @@
                             <field name="active" widget="boolean_toggle" />
                         </group>
                         <group string="Acceso">
-                            <field name="token_last4" readonly="1" />
-                            <field name="last_seen" readonly="1" />
-                            <field name="session_expires" readonly="1" />
                             <field
                                 name="pin_nuevo"
                                 password="True"
@@ -73,16 +63,19 @@
                                 name="action_guardar_pin"
                                 type="object"
                                 string="Guardar PIN"
-                                class="btn-secondary"
+                                class="btn-primary"
                                 groups="cda_attendance.group_cda_attendance_manager"
                             />
                             <field name="pin_attempts" readonly="1" />
                             <field name="pin_blocked_until" readonly="1" />
+                            <field name="last_seen" readonly="1" />
+                            <field name="session_expires" readonly="1" />
                         </group>
                     </group>
                     <div class="text-muted">
-                        El token se muestra una sola vez al generarlo. El PIN lo usa el
-                        operador para abrir la terminal; no es un usuario de Odoo.
+                        En la tablet se carga una sola vez el <strong>código</strong> de la
+                        terminal; después el operador abre con su <strong>PIN</strong>. El PIN
+                        no es un usuario de Odoo.
                     </div>
                 </sheet>
             </form>
