@@ -18,13 +18,20 @@
                             <field name="hours_month" widget="float_time" />
                         </group>
                     </group>
-                    <field name="attendance_today_ids" readonly="1">
-                        <list>
+                    <separator string="Últimas marcaciones" />
+                    <field name="attendance_recent_ids" readonly="1">
+                        <list
+                            create="false"
+                            delete="false"
+                            default_order="check_in desc"
+                        >
                             <field name="check_in" />
                             <field name="check_out" />
                             <field name="worked_hours" widget="float_time" />
                             <field name="method" />
                             <field name="score" />
+                            <field name="device_id" optional="show" />
+                            <field name="auto_closed" optional="hide" />
                         </list>
                     </field>
                     <div class="mt-2">

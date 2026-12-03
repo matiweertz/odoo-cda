@@ -44,6 +44,12 @@ class HrEmployee(models.Model):
         compute="_compute_face_state",
     )
 
+    attendance_recent_ids = fields.One2many(
+        "hr.attendance",
+        compute="_compute_attendance_recent",
+        string="Últimas marcaciones",
+        help="Las últimas 40 marcaciones del empleado, la más nueva primero.",
+    )
     attendance_today_ids = fields.One2many(
         "hr.attendance",
         compute="_compute_attendance_today",
@@ -135,6 +141,14 @@ class HrEmployee(models.Model):
         "attendance_ids.check_in",
         "attendance_ids.check_out",
     )
+    def _compute_attendance_recent(self):
+        for empleado in self:
+            empleado.attendance_recent_ids = self.env["hr.attendance"].search(
+                [("employee_id", "=", empleado.id)],
+                order="check_in desc",
+                limit=40,
+            )
+
     def _compute_attendance_today(self):
         hoy_inicio, hoy_fin = self._rango_dia()
         for empleado in self:
