@@ -1,6 +1,6 @@
 {
     "name": "CDA Asistencias",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.1.0",
     "summary": "Control de asistencia con reconocimiento facial",
     "description": """
 Asistencias de Caminos del Aconcagua.
