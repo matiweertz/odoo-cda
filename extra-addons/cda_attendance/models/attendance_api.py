@@ -251,8 +251,12 @@ class CdaAttendanceApi(models.AbstractModel):
 
     # ------------------------------------------------------------ backoffice
     @api.model
-    def enrolar(self, employee_id, caras):
-        """Reemplaza las fotos de referencia de un empleado (desde la web)."""
+    def enrolar(self, employee_id, caras, reemplazar=True):
+        """Carga las fotos de referencia de un empleado.
+
+        `reemplazar=False` se usa desde el kiosco: agrega fotos sin borrar las
+        que ya tenga, para no perder el enrolamiento anterior por un error.
+        """
         empleado = self.env["hr.employee"].sudo().browse(int(employee_id)).exists()
         if not empleado:
             raise AttendanceApiError(
@@ -262,7 +266,9 @@ class CdaAttendanceApi(models.AbstractModel):
             raise AttendanceApiError("Falta la lista de fotos.", code="sin_fotos")
 
         Face = self.env["cda.employee.face"].sudo()
-        Face.search([("employee_id", "=", empleado.id)]).unlink()
+        if reemplazar:
+            Face.search([("employee_id", "=", empleado.id)]).unlink()
+        siguiente = max(Face.search([("employee_id", "=", empleado.id)]).mapped("sequence") or [0])
 
         creadas = Face
         for indice, cara in enumerate(caras, start=1):
@@ -275,7 +281,7 @@ class CdaAttendanceApi(models.AbstractModel):
             creadas |= Face.create(
                 {
                     "employee_id": empleado.id,
-                    "sequence": indice * 10,
+                    "sequence": siguiente + indice * 10,
                     "vector": json.dumps([float(v) for v in vector]),
                     "image": cara.get("image"),
                     "quality": float(cara.get("quality") or 0.0),

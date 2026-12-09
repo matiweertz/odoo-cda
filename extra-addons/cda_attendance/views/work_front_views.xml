@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <odoo>
     <record id="view_cda_work_front_list" model="ir.ui.view">
         <field name="name">cda.work.front.list</field>

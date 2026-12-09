@@ -99,6 +99,30 @@ class CdaAttendanceKiosk(http.Controller):
         return request.make_json_response(result)
 
     @http.route(
+        f"{API}/enroll",
+        type="json2",
+        auth="public",
+        methods=["POST"],
+        csrf=False,
+    )
+    def enroll(self, **payload):
+        """Enrola al empleado desde la tablet, con la sesión del operador.
+
+        Se usa cuando el DNI no tiene fotos: la tablet las saca en el momento y
+        las manda con su vector ya calculado.
+        """
+        try:
+            _device()
+            result = _api().enrolar(
+                payload.get("employee_id"),
+                payload.get("faces"),
+                reemplazar=False,
+            )
+        except AttendanceApiError as exc:
+            return _error(exc)
+        return request.make_json_response(result)
+
+    @http.route(
         f"{API}/faces/sync",
         type="http",
         auth="public",
