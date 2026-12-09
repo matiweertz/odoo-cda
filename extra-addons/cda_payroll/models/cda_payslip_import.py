@@ -287,6 +287,12 @@ class CdaPayslipImport(models.Model):
     )
     preview = fields.Html(string="Vista previa", readonly=True, sanitize=False)
     resumen = fields.Char(string="Resumen", readonly=True)
+    mensaje = fields.Char(string="Último resultado", readonly=True)
+    detalle_errores = fields.Html(
+        string="Detalle de los problemas",
+        readonly=True,
+        sanitize=False,
+    )
     line_count = fields.Integer(string="Recibos leídos", readonly=True)
     ok_count = fields.Integer(string="Listos", readonly=True)
     error_count = fields.Integer(string="Con problemas", readonly=True)
@@ -423,20 +429,13 @@ class CdaPayslipImport(models.Model):
 
         _logger.info("Empleados creados desde recibos: %s", creados)
 
-        return {
-            "type": "ir.actions.client",
-            "tag": "display_notification",
-            "params": {
-                "title": "Empleados creados",
-                "message": (
-                    f"{creados} empleado(s) creado(s) con su DNI."
-                    + (f" {sin_dni} recibo(s) sin CUIL." if sin_dni else "")
-                ),
-                "type": "success" if creados else "warning",
-                "sticky": False,
-                "next": {"type": "ir.actions.client", "tag": "soft_reload"},
-            },
-        }
+        self.mensaje = (
+            f"{creados} empleado(s) creado(s) con su DNI."
+            + (f" {sin_dni} recibo(s) no tienen CUIL." if sin_dni else "")
+            + ("" if creados else " No había empleados para crear.")
+        )
+        self.detalle_errores = False
+        return self._recargar()
 
     def action_importar(self):
         self.ensure_one()
@@ -449,11 +448,13 @@ class CdaPayslipImport(models.Model):
         creados = 0
         repetidos = 0
         con_error = 0
+        problemas = []
 
         for adjunto in self.pdf_ids:
             datos = leer_recibo(self._texto_de_pdf(adjunto))
             if datos["error"]:
                 con_error += 1
+                problemas.append((adjunto.name, datos["error"]))
                 continue
 
             dni = _dni_del_cuil(datos["cuil"])
@@ -466,6 +467,9 @@ class CdaPayslipImport(models.Model):
                 )
             if not empleado:
                 con_error += 1
+                problemas.append(
+                    (adjunto.name, f"no hay empleado con CUIL {datos['cuil']}")
+                )
                 continue
 
             existente = Payslip.search(
@@ -478,6 +482,9 @@ class CdaPayslipImport(models.Model):
             )
             if existente:
                 repetidos += 1
+                problemas.append(
+                    (adjunto.name, "ya estaba cargado para ese empleado y período")
+                )
                 continue
 
             recibo = Payslip.create(
@@ -527,15 +534,24 @@ class CdaPayslipImport(models.Model):
         self.resumen = (
             f"{creados} recibo(s) cargados · {repetidos} ya existían · {con_error} con problemas"
         )
+        self.mensaje = self.resumen
 
-        return {
-            "type": "ir.actions.act_window",
-            "name": "Recibos importados",
-            "res_model": "cda.payslip",
-            "view_mode": "list,form",
-            "domain": [("import_id", "=", self.id)],
-            "target": "current",
-        }
+        # `problemas` es la lista local que se fue llenando archivo por archivo
+        if problemas:
+            filas = [
+                '<table class="table table-sm" style="font-size:12px">',
+                "<thead><tr><th>Archivo</th><th>Motivo</th></tr></thead><tbody>",
+            ]
+            for nombre, motivo in problemas:
+                filas.append(
+                    f"<tr><td>{nombre}</td><td style='color:#b91c1c'>{motivo}</td></tr>"
+                )
+            filas.append("</tbody></table>")
+            self.detalle_errores = "".join(filas)
+        else:
+            self.detalle_errores = False
+
+        return self._recargar()
 
     def _recargar(self):
         return {

@@ -1,6 +1,6 @@
 {
     "name": "CDA Legajo y Recibos",
-    "version": "19.0.1.3.0",
+    "version": "19.0.1.4.0",
     "summary": "Legajo del empleado: licencias, vacaciones y recibos de sueldo con importación de PDF",
     "description": """
 Complementa la ficha del empleado con la solapa **Legajo**:

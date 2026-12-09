@@ -25,6 +25,14 @@
                         class="btn-primary"
                         invisible="state == 'draft'"
                     />
+                    <button
+                        name="%(action_cda_payslip)d"
+                        type="action"
+                        string="Ver recibos importados"
+                        class="btn-link"
+                        invisible="not payslip_ids"
+                        context="{'search_default_importados': 1}"
+                    />
                     <field name="state" widget="statusbar" />
                 </header>
                 <sheet>
@@ -55,8 +63,18 @@
                         string="Recibos en PDF"
                     />
 
-                    <field name="resumen" readonly="1" class="mt-2" />
                     <field name="preview" readonly="1" />
+
+                    <separator string="Resultado" />
+                    <field name="resumen" readonly="1" />
+                    <field name="mensaje" readonly="1" />
+                    <field
+                        name="detalle_errores"
+                        readonly="1"
+                        nolabel="1"
+                        colspan="2"
+                        invisible="not detalle_errores"
+                    />
                 </sheet>
                 <footer>
                     <button string="Cerrar" special="cancel" class="btn-secondary" />
