@@ -55,6 +55,42 @@
         groups="hr.group_hr_manager"
     />
 
+    <!--
+        Los recibos también son información de Finanzas: se accede a las mismas
+        vistas desde una segunda app, sin duplicar los datos.
+    -->
+    <menuitem
+        id="menu_cda_finanzas_root"
+        name="Finanzas"
+        sequence="52"
+        web_icon="cda_payroll,static/description/icon.png"
+        groups="hr.group_hr_user"
+    />
+
+    <menuitem
+        id="menu_cda_finanzas_recibos"
+        name="Recibos"
+        parent="menu_cda_finanzas_root"
+        sequence="10"
+    />
+
+    <menuitem
+        id="menu_cda_finanzas_payslip"
+        name="Recibos de sueldo"
+        parent="menu_cda_finanzas_recibos"
+        action="action_cda_payslip"
+        sequence="10"
+    />
+
+    <menuitem
+        id="menu_cda_finanzas_payslip_import"
+        name="Importar recibos"
+        parent="menu_cda_finanzas_recibos"
+        action="action_cda_payslip_import"
+        sequence="20"
+        groups="hr.group_hr_manager"
+    />
+
     <!-- El menú "Sueldos" anterior se archiva: sus hijos ahora cuelgan de RRHH -->
     <record id="menu_cda_payroll_root" model="ir.ui.menu">
         <field name="active" eval="False" />
