@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!--
+        Tipos de licencia que usa la empresa. Odoo trae decenas de tipos de
+        ejemplo pero no "Vacaciones": sin esto, el campo Tipo del pedido no
+        ofrecía vacaciones.
+        noupdate: si después cambian el nombre o la configuración desde la
+        interfaz, la actualización del módulo no los pisa.
+    -->
+    <data noupdate="1">
+        <record id="leave_type_vacaciones" model="hr.leave.type">
+            <field name="name">Vacaciones</field>
+            <field name="sequence">1</field>
+            <field name="color">4</field>
+            <field name="requires_allocation" eval="True" />
+            <field name="allocation_validation_type">both</field>
+            <field name="leave_validation_type">both</field>
+            <field name="request_unit">day</field>
+        </record>
+
+        <record id="leave_type_enfermedad" model="hr.leave.type">
+            <field name="name">Licencia por enfermedad</field>
+            <field name="sequence">2</field>
+            <field name="color">2</field>
+            <field name="requires_allocation" eval="False" />
+            <field name="leave_validation_type">both</field>
+            <field name="request_unit">day</field>
+        </record>
+
+        <record id="leave_type_sin_goce" model="hr.leave.type">
+            <field name="name">Licencia sin goce de sueldo</field>
+            <field name="sequence">3</field>
+            <field name="color">7</field>
+            <field name="requires_allocation" eval="False" />
+            <field name="leave_validation_type">both</field>
+            <field name="request_unit">day</field>
+        </record>
+    </data>
+</odoo>

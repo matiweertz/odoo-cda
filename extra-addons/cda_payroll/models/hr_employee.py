@@ -74,6 +74,12 @@ class HrEmployee(models.Model):
         Leave = self.env["hr.leave"].sudo()
         Allocation = self.env["hr.leave.allocation"].sudo()
 
+        # El saldo que interesa es el de vacaciones; las licencias por
+        # enfermedad o sin goce no descuentan de ese cupo.
+        vacaciones = self.env.ref(
+            "cda_payroll.leave_type_vacaciones", raise_if_not_found=False
+        )
+
         for empleado in self:
             tomadas = Leave.search(
                 [
@@ -86,6 +92,13 @@ class HrEmployee(models.Model):
             asignadas = Allocation.search(
                 [("employee_id", "=", empleado.id), ("state", "=", "validate")]
             )
+            if vacaciones:
+                tomadas = tomadas.filtered(
+                    lambda l, v=vacaciones: l.holiday_status_id == v
+                )
+                asignadas = asignadas.filtered(
+                    lambda a, v=vacaciones: a.holiday_status_id == v
+                )
             empleado.leave_taken_days = sum(tomadas.mapped("number_of_days"))
             empleado.leave_available_days = max(
                 0.0, sum(asignadas.mapped("number_of_days")) - empleado.leave_taken_days

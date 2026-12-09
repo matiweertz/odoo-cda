@@ -1,6 +1,6 @@
 {
     "name": "CDA Legajo y Recibos",
-    "version": "19.0.1.4.0",
+    "version": "19.0.1.5.0",
     "summary": "Legajo del empleado: licencias, vacaciones y recibos de sueldo con importación de PDF",
     "description": """
 Complementa la ficha del empleado con la solapa **Legajo**:
@@ -19,6 +19,7 @@ contribuciones, busca al empleado por DNI y deja el PDF adjunto.
     "data": [
         "security/ir.model.access.csv",
         "security/ir_rules.xml",
+        "data/hr_leave_types.xml",
         "views/cda_payslip_views.xml",
         "views/cda_payslip_import_views.xml",
         "views/hr_employee_views.xml",
