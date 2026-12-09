@@ -24,20 +24,28 @@
         <field name="sequence">20</field>
     </record>
 
+    <!-- Un solo ítem "Recibos" en la barra, con sus dos opciones adentro -->
+    <menuitem
+        id="menu_cda_recibos_section"
+        name="Recibos"
+        parent="menu_cda_rrhh_root"
+        sequence="30"
+    />
+
     <menuitem
         id="menu_cda_payslip"
         name="Recibos de sueldo"
-        parent="menu_cda_rrhh_root"
+        parent="menu_cda_recibos_section"
         action="action_cda_payslip"
-        sequence="30"
+        sequence="10"
     />
 
     <menuitem
         id="menu_cda_payslip_import"
         name="Importar recibos"
-        parent="menu_cda_rrhh_root"
+        parent="menu_cda_recibos_section"
         action="action_cda_payslip_import"
-        sequence="40"
+        sequence="20"
         groups="hr.group_hr_manager"
     />
 
