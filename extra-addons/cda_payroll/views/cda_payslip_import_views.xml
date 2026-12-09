@@ -13,6 +13,12 @@
                         class="btn-secondary"
                     />
                     <button
+                        name="action_crear_empleados"
+                        type="object"
+                        string="Crear empleados faltantes"
+                        class="btn-secondary"
+                    />
+                    <button
                         name="action_importar"
                         type="object"
                         string="Importar recibos"

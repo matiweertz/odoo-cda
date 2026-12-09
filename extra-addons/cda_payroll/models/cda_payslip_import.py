@@ -375,7 +375,7 @@ class CdaPayslipImport(models.Model):
                 f"<td>{datos['adjunto'].name}</td>"
                 f"<td>{periodo}</td>"
                 f"<td>{datos['empleado'].name or datos['employee_name'] or '—'}</td>"
-                f"<td>{datos['cuil'] or '—'}</td>"
+                f"<td>{datos['cuil'] or '—'}<br/><small>DNI {_dni_del_cuil(datos['cuil']) or '—'}</small></td>"
                 f"<td style='text-align:right'>{datos['bruto']:,.2f}</td>"
                 f"<td style='text-align:right'>{datos['neto']:,.2f}</td>"
                 f"<td>{len(datos['lineas'])}</td>"
@@ -388,6 +388,56 @@ class CdaPayslipImport(models.Model):
         return self._recargar()
 
     # ---------------------------------------------------------------- importar
+    def action_crear_empleados(self):
+        """Crea los empleados que no existen, con el nombre y el DNI del recibo."""
+        self.ensure_one()
+        if not self.pdf_ids:
+            raise UserError("Subí al menos un PDF.")
+
+        Empleado = self.env["hr.employee"].sudo()
+        faltantes = {}
+        sin_dni = 0
+
+        for adjunto in self.pdf_ids:
+            datos = leer_recibo(self._texto_de_pdf(adjunto))
+            dni = _dni_del_cuil(datos["cuil"])
+            if not dni:
+                sin_dni += 1
+                continue
+            if dni in faltantes:
+                continue
+            if Empleado.search([("identification_id", "=", dni)], limit=1):
+                continue
+            faltantes[dni] = datos
+
+        creados = 0
+        for dni, datos in faltantes.items():
+            nombre = (datos["employee_name"] or "Empleado sin nombre").title()
+            Empleado.create(
+                {
+                    "name": nombre,
+                    "identification_id": dni,
+                }
+            )
+            creados += 1
+
+        _logger.info("Empleados creados desde recibos: %s", creados)
+
+        return {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {
+                "title": "Empleados creados",
+                "message": (
+                    f"{creados} empleado(s) creado(s) con su DNI."
+                    + (f" {sin_dni} recibo(s) sin CUIL." if sin_dni else "")
+                ),
+                "type": "success" if creados else "warning",
+                "sticky": False,
+                "next": {"type": "ir.actions.client", "tag": "soft_reload"},
+            },
+        }
+
     def action_importar(self):
         self.ensure_one()
         if not self.pdf_ids:
