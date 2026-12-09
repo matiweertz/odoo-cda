@@ -12,25 +12,11 @@
                             <field name="leave_available_days" widget="float" digits="[4, 1]" />
                             <field name="leave_taken_days" widget="float" digits="[4, 1]" />
                             <field name="leave_pending_count" />
-                            <button
-                                name="action_abrir_licencias"
-                                type="object"
-                                string="Ver licencias"
-                                class="btn-link"
-                                icon="fa-external-link"
-                            />
                         </group>
                         <group string="Recibos de sueldo">
                             <field name="payslip_count" />
                             <field name="payslip_net_year" />
                             <field name="payslip_last_period" />
-                            <button
-                                name="action_abrir_recibos"
-                                type="object"
-                                string="Ver recibos"
-                                class="btn-link"
-                                icon="fa-external-link"
-                            />
                         </group>
                     </group>
                     <separator string="Últimos recibos" />
@@ -41,7 +27,63 @@
                             <field name="bruto" />
                             <field name="neto" />
                             <field name="currency_id" column_invisible="1" />
+                        </list>
+                    </field>
+                </page>
+
+                <page string="Recibos" name="cda_recibos">
+                    <div class="d-flex gap-2 mb-2">
+                        <button
+                            name="action_abrir_recibos"
+                            type="object"
+                            string="Abrir todos"
+                            class="btn-secondary"
+                            icon="fa-external-link"
+                        />
+                    </div>
+                    <field name="payslip_ids" readonly="1">
+                        <list create="false" delete="false" default_order="period_year desc, period_month desc">
+                            <field name="period_month" string="Mes" />
+                            <field name="period_year" string="Año" />
+                            <field name="date" optional="show" />
+                            <field name="bruto" sum="Bruto" />
+                            <field name="descuentos" sum="Descuentos" optional="show" />
+                            <field name="neto" sum="Neto" />
+                            <field name="currency_id" column_invisible="1" />
                             <field name="source" optional="hide" />
+                        </list>
+                    </field>
+                </page>
+
+                <page string="Licencias" name="cda_licencias">
+                    <group>
+                        <group string="Saldo">
+                            <field name="leave_available_days" widget="float" digits="[4, 1]" />
+                            <field name="leave_taken_days" widget="float" digits="[4, 1]" />
+                            <field name="leave_pending_count" />
+                        </group>
+                        <group string="Acciones">
+                            <button
+                                name="action_abrir_licencias"
+                                type="object"
+                                string="Abrir licencias"
+                                class="btn-secondary"
+                                icon="fa-external-link"
+                            />
+                        </group>
+                    </group>
+                    <separator string="Pedidos" />
+                    <field
+                        name="cda_leave_ids"
+                        readonly="1"
+                        context="{'default_employee_id': id}"
+                    >
+                        <list create="false" delete="false" default_order="date_from desc">
+                            <field name="holiday_status_id" string="Tipo" />
+                            <field name="date_from" string="Desde" />
+                            <field name="date_to" string="Hasta" />
+                            <field name="number_of_days" string="Días" sum="Días" />
+                            <field name="state" string="Estado" />
                         </list>
                     </field>
                 </page>

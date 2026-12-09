@@ -38,6 +38,21 @@ class HrEmployee(models.Model):
         string="Licencias pendientes",
         compute="_compute_leave_summary",
     )
+    cda_leave_ids = fields.One2many(
+        "hr.leave",
+        compute="_compute_cda_leaves",
+        string="Licencias",
+        help="Las últimas 40 licencias del empleado, la más nueva primero.",
+    )
+
+    def _compute_cda_leaves(self):
+        Leave = self.env["hr.leave"].sudo()
+        for empleado in self:
+            empleado.cda_leave_ids = Leave.search(
+                [("employee_id", "=", empleado.id)],
+                order="date_from desc",
+                limit=40,
+            )
 
     def _compute_payslip_summary(self):
         hoy = fields.Date.context_today(self)

@@ -1,25 +1,48 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo>
+    <!--
+        Un solo menú de RRHH: la app de Empleados, las vacaciones que trae
+        hr_holidays y los recibos de este módulo cuelgan de acá.
+    -->
     <menuitem
-        id="menu_cda_payroll_root"
-        name="Sueldos"
-        sequence="48"
+        id="menu_cda_rrhh_root"
+        name="RRHH"
+        sequence="45"
         web_icon="cda_payroll,static/description/icon.png"
         groups="hr.group_hr_user"
     />
+
+    <!-- La app de Empleados pasa a ser una sección de RRHH -->
+    <record id="hr.menu_hr_root" model="ir.ui.menu">
+        <field name="parent_id" ref="menu_cda_rrhh_root" />
+        <field name="sequence">10</field>
+    </record>
+
+    <!-- Vacaciones (hr_holidays) también -->
+    <record id="hr_holidays.menu_hr_holidays_root" model="ir.ui.menu">
+        <field name="parent_id" ref="menu_cda_rrhh_root" />
+        <field name="sequence">20</field>
+    </record>
+
     <menuitem
         id="menu_cda_payslip"
         name="Recibos de sueldo"
-        parent="menu_cda_payroll_root"
+        parent="menu_cda_rrhh_root"
         action="action_cda_payslip"
-        sequence="10"
+        sequence="30"
     />
+
     <menuitem
         id="menu_cda_payslip_import"
         name="Importar recibos"
-        parent="menu_cda_payroll_root"
+        parent="menu_cda_rrhh_root"
         action="action_cda_payslip_import"
-        sequence="20"
+        sequence="40"
         groups="hr.group_hr_manager"
     />
+
+    <!-- El menú "Sueldos" anterior se archiva: sus hijos ahora cuelgan de RRHH -->
+    <record id="menu_cda_payroll_root" model="ir.ui.menu">
+        <field name="active" eval="False" />
+    </record>
 </odoo>
