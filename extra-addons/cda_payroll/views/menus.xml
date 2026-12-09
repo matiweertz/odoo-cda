@@ -18,6 +18,12 @@
         <field name="sequence">10</field>
     </record>
 
+    <!-- La app de Asistencia del kiosco también -->
+    <record id="cda_attendance.menu_cda_attendance_root" model="ir.ui.menu">
+        <field name="parent_id" ref="menu_cda_rrhh_root" />
+        <field name="sequence">15</field>
+    </record>
+
     <!-- Vacaciones (hr_holidays) también -->
     <record id="hr_holidays.menu_hr_holidays_root" model="ir.ui.menu">
         <field name="parent_id" ref="menu_cda_rrhh_root" />
