@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_cda_payslip_user,cda.payslip usuario,model_cda_payslip,hr.group_hr_user,1,1,1,1
+access_cda_payslip_line_user,cda.payslip.line usuario,model_cda_payslip_line,hr.group_hr_user,1,1,1,1
+access_cda_payslip_import_manager,cda.payslip.import manager,model_cda_payslip_import,hr.group_hr_manager,1,1,1,1

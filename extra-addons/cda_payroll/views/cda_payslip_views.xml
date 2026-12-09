@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_cda_payslip_list" model="ir.ui.view">
+        <field name="name">cda.payslip.list</field>
+        <field name="model">cda.payslip</field>
+        <field name="arch" type="xml">
+            <list string="Recibos de sueldo">
+                <field name="period_month" string="Mes" />
+                <field name="period_year" string="Año" />
+                <field name="employee_id" />
+                <field name="legajo" optional="show" />
+                <field name="bruto" sum="Bruto" />
+                <field name="descuentos" sum="Descuentos" optional="show" />
+                <field name="neto" sum="Neto" />
+                <field name="contribuciones" optional="hide" />
+                <field name="costo_total" optional="hide" />
+                <field name="currency_id" column_invisible="1" />
+                <field name="date" optional="hide" />
+                <field name="source" optional="hide" />
+                <field name="company_id" groups="base.group_multi_company" optional="hide" />
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cda_payslip_form" model="ir.ui.view">
+        <field name="name">cda.payslip.form</field>
+        <field name="model">cda.payslip</field>
+        <field name="arch" type="xml">
+            <form string="Recibo de sueldo">
+                <header>
+                    <button
+                        name="action_abrir_pdf"
+                        type="object"
+                        string="Ver PDF"
+                        class="btn-primary"
+                        invisible="not attachment_id"
+                    />
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="employee_id" string="Empleado" />
+                        <h1>
+                            <field name="employee_id" />
+                        </h1>
+                        <group>
+                            <group>
+                                <label for="period_month" string="Período" />
+                                <div class="o_row">
+                                    <field name="period_month" class="oe_inline" />
+                                    <span>/</span>
+                                    <field name="period_year" class="oe_inline" />
+                                </div>
+                            </group>
+                        </group>
+                    </div>
+                    <group>
+                        <group string="Empleado">
+                            <field name="cuil" readonly="1" />
+                            <field name="legajo" readonly="1" />
+                            <field name="categoria" readonly="1" />
+                            <field name="banco" readonly="1" />
+                        </group>
+                        <group string="Fechas">
+                            <field name="date" />
+                            <field name="fecha_ingreso" readonly="1" />
+                            <field name="fecha_antiguedad" readonly="1" />
+                            <field name="currency_id" groups="base.group_multi_currency" />
+                            <field name="company_id" groups="base.group_multi_company" />
+                        </group>
+                    </group>
+
+                    <group>
+                        <group string="Haberes">
+                            <field name="bruto" />
+                            <field name="remunerativo" />
+                            <field name="no_remunerativo" />
+                        </group>
+                        <group string="Descuentos y neto">
+                            <field name="descuentos" />
+                            <field name="neto" />
+                        </group>
+                    </group>
+                    <group string="Costo del empleador">
+                        <field name="contribuciones" />
+                        <field name="costo_total" />
+                    </group>
+
+                    <separator string="Conceptos" />
+                    <field name="line_ids" readonly="1">
+                        <list editable="bottom">
+                            <field name="kind" />
+                            <field name="concept" />
+                            <field name="quantity" optional="show" />
+                            <field name="unit_value" optional="show" />
+                            <field name="amount" sum="Total" />
+                            <field name="currency_id" column_invisible="1" />
+                        </list>
+                    </field>
+
+                    <group string="Trazabilidad">
+                        <field name="source" readonly="1" />
+                        <field name="import_id" readonly="1" />
+                        <field name="note" />
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cda_payslip_search" model="ir.ui.view">
+        <field name="name">cda.payslip.search</field>
+        <field name="model">cda.payslip</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id" />
+                <field name="cuil" />
+                <field name="legajo" />
+                <filter
+                    name="del_anio"
+                    string="Del año"
+                    domain="[('period_year', '=', context_today().year)]"
+                />
+                <filter name="importados" string="Importados" domain="[('source', '=', 'import')]" />
+                <group>
+                    <filter name="por_empleado" string="Empleado" context="{'group_by': 'employee_id'}" />
+                    <filter name="por_anio" string="Año" context="{'group_by': 'period_year'}" />
+                    <filter name="por_mes" string="Mes" context="{'group_by': 'period_month'}" />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cda_payslip" model="ir.actions.act_window">
+        <field name="name">Recibos de sueldo</field>
+        <field name="res_model">cda.payslip</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Cargá el primer recibo</p>
+            <p>Se pueden importar los PDF de la liquidación de una sola vez.</p>
+        </field>
+    </record>
+</odoo>

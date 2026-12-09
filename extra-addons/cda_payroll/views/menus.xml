@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <menuitem
+        id="menu_cda_payroll_root"
+        name="Sueldos"
+        sequence="48"
+        web_icon="cda_payroll,static/description/icon.png"
+        groups="hr.group_hr_user"
+    />
+    <menuitem
+        id="menu_cda_payslip"
+        name="Recibos de sueldo"
+        parent="menu_cda_payroll_root"
+        action="action_cda_payslip"
+        sequence="10"
+    />
+    <menuitem
+        id="menu_cda_payslip_import"
+        name="Importar recibos"
+        parent="menu_cda_payroll_root"
+        action="action_cda_payslip_import"
+        sequence="20"
+        groups="hr.group_hr_manager"
+    />
+</odoo>

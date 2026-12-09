@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_employee_form_legajo" model="ir.ui.view">
+        <field name="name">hr.employee.form.legajo</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Legajo" name="cda_legajo">
+                    <group>
+                        <group string="Licencias y vacaciones">
+                            <field name="leave_available_days" widget="float" digits="[4, 1]" />
+                            <field name="leave_taken_days" widget="float" digits="[4, 1]" />
+                            <field name="leave_pending_count" />
+                            <button
+                                name="action_abrir_licencias"
+                                type="object"
+                                string="Ver licencias"
+                                class="btn-link"
+                                icon="fa-external-link"
+                            />
+                        </group>
+                        <group string="Recibos de sueldo">
+                            <field name="payslip_count" />
+                            <field name="payslip_net_year" />
+                            <field name="payslip_last_period" />
+                            <button
+                                name="action_abrir_recibos"
+                                type="object"
+                                string="Ver recibos"
+                                class="btn-link"
+                                icon="fa-external-link"
+                            />
+                        </group>
+                    </group>
+                    <separator string="Últimos recibos" />
+                    <field name="payslip_ids" readonly="1">
+                        <list create="false" delete="false" default_order="period_year desc, period_month desc">
+                            <field name="period_month" string="Mes" />
+                            <field name="period_year" string="Año" />
+                            <field name="bruto" />
+                            <field name="neto" />
+                            <field name="currency_id" column_invisible="1" />
+                            <field name="source" optional="hide" />
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_employee_form_legajo_currency" model="ir.ui.view">
+        <field name="name">hr.employee.form.legajo.currency</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <field name="currency_id" invisible="1" />
+            </xpath>
+        </field>
+    </record>
+</odoo>

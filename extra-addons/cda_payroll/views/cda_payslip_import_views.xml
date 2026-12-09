@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_cda_payslip_import_form" model="ir.ui.view">
+        <field name="name">cda.payslip.import.form</field>
+        <field name="model">cda.payslip.import</field>
+        <field name="arch" type="xml">
+            <form string="Importar recibos">
+                <header>
+                    <button
+                        name="action_leer"
+                        type="object"
+                        string="Leer PDF"
+                        class="btn-secondary"
+                    />
+                    <button
+                        name="action_importar"
+                        type="object"
+                        string="Importar recibos"
+                        class="btn-primary"
+                        invisible="state == 'draft'"
+                    />
+                    <field name="state" widget="statusbar" />
+                </header>
+                <sheet>
+                    <div class="alert alert-info" role="status">
+                        <p class="mb-1">
+                            Subí <strong>uno o varios PDF</strong> de recibos de sueldo. El
+                            sistema lee el período, el CUIL, el legajo y los importes de cada
+                            uno, busca al empleado por <strong>DNI</strong> y muestra la vista
+                            previa antes de cargar nada.
+                        </p>
+                        <p class="mb-0">
+                            El PDF queda adjunto al recibo, así se puede abrir después.
+                        </p>
+                    </div>
+
+                    <group>
+                        <group string="Lote">
+                            <field name="name" />
+                            <field name="line_count" readonly="1" />
+                            <field name="ok_count" readonly="1" />
+                            <field name="error_count" readonly="1" />
+                        </group>
+                    </group>
+
+                    <field
+                        name="pdf_ids"
+                        widget="many2many_binary"
+                        string="Recibos en PDF"
+                    />
+
+                    <field name="resumen" readonly="1" class="mt-2" />
+                    <field name="preview" readonly="1" />
+                </sheet>
+                <footer>
+                    <button string="Cerrar" special="cancel" class="btn-secondary" />
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cda_payslip_import_list" model="ir.ui.view">
+        <field name="name">cda.payslip.import.list</field>
+        <field name="model">cda.payslip.import</field>
+        <field name="arch" type="xml">
+            <list string="Importaciones">
+                <field name="create_date" string="Fecha" />
+                <field name="name" />
+                <field name="line_count" />
+                <field name="ok_count" />
+                <field name="error_count" />
+                <field name="state" />
+            </list>
+        </field>
+    </record>
+
+    <record id="action_cda_payslip_import" model="ir.actions.act_window">
+        <field name="name">Importar recibos</field>
+        <field name="res_model">cda.payslip.import</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Importá los recibos del mes</p>
+            <p>Subí los PDF y el sistema los lee de a uno.</p>
+        </field>
+    </record>
+</odoo>
