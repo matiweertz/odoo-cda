@@ -90,9 +90,4 @@
         sequence="20"
         groups="hr.group_hr_manager"
     />
-
-    <!-- El menú "Sueldos" anterior se archiva: sus hijos ahora cuelgan de RRHH -->
-    <record id="menu_cda_payroll_root" model="ir.ui.menu">
-        <field name="active" eval="False" />
-    </record>
 </odoo>
