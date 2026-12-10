@@ -92,10 +92,10 @@ steps:
           sleep 20;
           sudo docker exec -u odoo odoo-container odoo -c /etc/odoo/odoo.conf -d ${_DB_NAME} -i cda_payroll -u cda_claims,cda_api,cda_chatbot,cda_attendance,cda_payroll --stop-after-init --no-http --workers=0;
           sudo docker restart odoo-container;
-          echo 'print(env["ir.module.module"].search([("name","=","cda_payroll")]).state)' > /tmp/estado.py;
+          echo 'print(env[\"ir.module.module\"].search([(\"name\",\"=\",\"cda_payroll\")]).state)' > /tmp/estado.py;
           sudo docker exec -i -u odoo odoo-container odoo shell -c /etc/odoo/odoo.conf -d ${_DB_NAME} --no-http --log-level=error < /tmp/estado.py > /tmp/estado.txt 2>/dev/null;
           tail -2 /tmp/estado.txt;
-          if ! grep -qx installed /tmp/estado.txt; then echo "ERROR: cda_payroll no quedo instalado"; exit 1; fi
+          if ! grep -qx installed /tmp/estado.txt; then echo 'ERROR: cda_payroll no quedo instalado'; exit 1; fi
 
         "
 
