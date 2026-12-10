@@ -64,8 +64,8 @@ steps:
       - |
         gcloud compute ssh odoo-srv --zone=${_ZONE} --tunnel-through-iap --command="
           CID=$(sudo docker create ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO_NAME}/cda-odoo:$COMMIT_SHA) &&
-          sudo docker cp $CID:/mnt/extra-addons/. /mnt/extra-addons/ &&
-          sudo docker rm $CID &&
+          sudo docker cp $$CID:/mnt/extra-addons/. /mnt/extra-addons/ &&
+          sudo docker rm $$CID &&
           sudo ls /mnt/extra-addons | head -20
         "
 
@@ -91,8 +91,8 @@ steps:
           sudo docker exec -u odoo odoo-container odoo -c /etc/odoo/odoo.conf -d ${_DB_NAME} -i cda_payroll -u cda_claims,cda_api,cda_chatbot,cda_attendance,cda_payroll --stop-after-init --no-http --workers=0;
           sudo docker restart odoo-container;
           ESTADO=$(echo 'print(env["ir.module.module"].search([("name", "=", "cda_payroll")]).state)' | sudo docker exec -i -u odoo odoo-container odoo shell -c /etc/odoo/odoo.conf -d ${_DB_NAME} --no-http --log-level=error 2>/dev/null | tail -1);
-          echo "estado de cda_payroll: $ESTADO";
-          if [ "$ESTADO" != "installed" ]; then echo "ERROR: cda_payroll no quedo instalado"; exit 1; fi
+          echo "estado de cda_payroll: $$ESTADO";
+          if [ "$$ESTADO" != "installed" ]; then echo "ERROR: cda_payroll no quedo instalado"; exit 1; fi
         "
 
 options:
