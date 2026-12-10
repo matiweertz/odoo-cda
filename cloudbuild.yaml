@@ -71,7 +71,13 @@ steps:
         gcloud compute ssh odoo-srv --zone=${_ZONE} --tunnel-through-iap --command="
           sleep 20;
           sudo docker exec -u odoo odoo-container odoo -c /etc/odoo/odoo.conf -d ${_DB_NAME} -i cda_payroll -u cda_claims,cda_api,cda_chatbot,cda_attendance,cda_payroll --stop-after-init --no-http --workers=0;
-          sudo docker restart odoo-container
+          sudo docker restart odoo-container;
+          ESTADO=$(sudo docker exec -u odoo odoo-container odoo shell -c /etc/odoo/odoo.conf -d ${_DB_NAME} --no-http --log-level=error 2>/dev/null <<'PY' | tail -1
+print(env["ir.module.module"].search([("name", "=", "cda_payroll")]).state)
+PY
+);
+          echo "estado de cda_payroll: $ESTADO";
+          if [ "$ESTADO" != "installed" ]; then echo "ERROR: cda_payroll no quedo instalado"; exit 1; fi
         "
 
 options:
