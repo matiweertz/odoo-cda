@@ -90,4 +90,14 @@
         sequence="20"
         groups="hr.group_hr_manager"
     />
+    <!--
+        El menú "Sueldos" de la primera versión queda archivado. Se define con
+        nombre y sin acción para que sirva igual en una base que lo tiene (se
+        archiva) y en una instalación limpia (se crea oculto).
+    -->
+    <record id="menu_cda_payroll_root" model="ir.ui.menu">
+        <field name="name">Sueldos</field>
+        <field name="sequence">99</field>
+        <field name="active" eval="False" />
+    </record>
 </odoo>
