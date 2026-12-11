@@ -288,6 +288,18 @@ class CdaClaimSiniestroVehiculo(models.Model):
         "vehiculo_id",
         string="Acompañantes",
     )
+    acompanantes_resumen = fields.Char(
+        string="Acompañante",
+        compute="_compute_acompanantes_resumen",
+        help="Nombres de los acompañantes de este vehículo, para verlos en la "
+        "lista sin abrir la ficha.",
+    )
+
+    @api.depends("acompanante_ids.nombre")
+    def _compute_acompanantes_resumen(self):
+        for vehiculo in self:
+            nombres = [n for n in vehiculo.acompanante_ids.mapped("nombre") if n]
+            vehiculo.acompanantes_resumen = ", ".join(nombres)
 
     dominio = fields.Char(string="Dominio")
     marca_modelo = fields.Char(string="Marca y modelo")

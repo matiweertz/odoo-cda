@@ -83,6 +83,7 @@
                                 <field name="color" />
                                 <field name="tipo" />
                                 <field name="nombre_conductor" />
+                                <field name="acompanantes_resumen" optional="show" />
                                 <field name="conductor_dni" />
                                 <field name="telefono" />
                                 <field name="tiene_danio" optional="show" />
