@@ -71,30 +71,34 @@
                         <field name="sin_evento_alertas" />
                     </group>
 
-                    <group
-                        string="2. Vehículos, conductores y acompañantes"
-                        name="sin_personas"
-                    >
+                    <group string="2. Vehículos" name="sin_personas">
                         <field name="sin_vehiculo_ids" nolabel="1" colspan="2">
-                            <list string="Vehículos" create="true">
-                                <field name="numero" string="Vehículo" />
+                            <list string="Vehículos" editable="bottom">
+                                <field name="sequence" widget="handle" />
                                 <field name="dominio" />
                                 <field name="marca_modelo" />
                                 <field name="color" />
                                 <field name="tipo" />
-                                <field name="nombre_conductor" />
-                                <field name="acompanantes_resumen" optional="show" />
-                                <field name="conductor_dni" />
-                                <field name="telefono" />
                                 <field name="tiene_danio" optional="show" />
                                 <field
                                     name="danio_tipo"
                                     optional="show"
                                     invisible="not tiene_danio"
                                 />
+                                <field name="nombre_conductor" optional="show" />
+                                <field name="acompanante" optional="show" />
+                                <field name="telefono" optional="show" />
                                 <field name="titular" optional="hide" />
                                 <field name="aseguradora" optional="show" />
                                 <field name="poliza" optional="hide" />
+                                <field name="transportista" optional="hide" />
+                                <field name="carga" optional="hide" />
+                                <field name="carga_peligrosa" optional="hide" />
+                                <field name="domicilio" optional="hide" />
+                                <field name="conductor_dni" optional="hide" />
+                                <field name="foto_ci" optional="hide" />
+                                <field name="foto_licencia" optional="hide" />
+                                <field name="foto_poliza" optional="hide" />
                             </list>
                         </field>
                     </group>
