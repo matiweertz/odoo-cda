@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- Un gráfico por pregunta: volumen en el tiempo, composición, lugar y estado. -->
+
+    <record id="view_cda_claim_graph_mes" model="ir.ui.view">
+        <field name="name">cda.claim.graph.mes</field>
+        <field name="model">cda.claim</field>
+        <field name="arch" type="xml">
+            <graph type="line" string="Reclamos por mes">
+                <field name="claim_date" interval="month" />
+                <field name="id" type="measure" operator="count" />
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_cda_claim_graph_tipo" model="ir.ui.view">
+        <field name="name">cda.claim.graph.tipo</field>
+        <field name="model">cda.claim</field>
+        <field name="arch" type="xml">
+            <graph type="bar" stacked="1" string="Por tipo y subtipo">
+                <field name="claim_type_id" />
+                <field name="subtype_id" />
+                <field name="id" type="measure" operator="count" />
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_cda_claim_graph_estacion" model="ir.ui.view">
+        <field name="name">cda.claim.graph.estacion</field>
+        <field name="model">cda.claim</field>
+        <field name="arch" type="xml">
+            <graph type="bar" string="Por estación">
+                <field name="entry_code_id" />
+                <field name="id" type="measure" operator="count" />
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_cda_claim_graph_etapa" model="ir.ui.view">
+        <field name="name">cda.claim.graph.etapa</field>
+        <field name="model">cda.claim</field>
+        <field name="arch" type="xml">
+            <graph type="pie" string="Por etapa">
+                <field name="stage_id" />
+                <field name="id" type="measure" operator="count" />
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_cda_claim_pivot" model="ir.ui.view">
+        <field name="name">cda.claim.pivot</field>
+        <field name="model">cda.claim</field>
+        <field name="arch" type="xml">
+            <pivot string="Tabla de reclamos">
+                <field name="claim_type_id" type="row" />
+                <field name="subtype_id" type="row" />
+                <field name="claim_date" interval="month" type="col" />
+            </pivot>
+        </field>
+    </record>
+
+    <record id="action_cda_claim_graph_mes" model="ir.actions.act_window">
+        <field name="name">Reclamos por mes</field>
+        <field name="res_model">cda.claim</field>
+        <field name="view_mode">graph,list</field>
+        <field name="view_id" ref="view_cda_claim_graph_mes" />
+    </record>
+
+    <record id="action_cda_claim_graph_tipo" model="ir.actions.act_window">
+        <field name="name">Por tipo y subtipo</field>
+        <field name="res_model">cda.claim</field>
+        <field name="view_mode">graph,list</field>
+        <field name="view_id" ref="view_cda_claim_graph_tipo" />
+    </record>
+
+    <record id="action_cda_claim_graph_estacion" model="ir.actions.act_window">
+        <field name="name">Por estación</field>
+        <field name="res_model">cda.claim</field>
+        <field name="view_mode">graph,list</field>
+        <field name="view_id" ref="view_cda_claim_graph_estacion" />
+    </record>
+
+    <record id="action_cda_claim_graph_etapa" model="ir.actions.act_window">
+        <field name="name">Por etapa</field>
+        <field name="res_model">cda.claim</field>
+        <field name="view_mode">graph,list</field>
+        <field name="view_id" ref="view_cda_claim_graph_etapa" />
+    </record>
+
+    <record id="action_cda_claim_pivot" model="ir.actions.act_window">
+        <field name="name">Tabla cruzada</field>
+        <field name="res_model">cda.claim</field>
+        <field name="view_mode">pivot,list</field>
+        <field name="view_id" ref="view_cda_claim_pivot" />
+    </record>
+
+    <menuitem id="menu_cda_claim_graph_mes" name="Reclamos por mes" parent="menu_cda_claim_report" action="action_cda_claim_graph_mes" sequence="10" />
+    <menuitem id="menu_cda_claim_graph_tipo" name="Por tipo y subtipo" parent="menu_cda_claim_report" action="action_cda_claim_graph_tipo" sequence="20" />
+    <menuitem id="menu_cda_claim_graph_estacion" name="Por estación" parent="menu_cda_claim_report" action="action_cda_claim_graph_estacion" sequence="30" />
+    <menuitem id="menu_cda_claim_graph_etapa" name="Por etapa" parent="menu_cda_claim_report" action="action_cda_claim_graph_etapa" sequence="40" />
+    <menuitem id="menu_cda_claim_pivot" name="Tabla cruzada" parent="menu_cda_claim_report" action="action_cda_claim_pivot" sequence="50" />
+</odoo>

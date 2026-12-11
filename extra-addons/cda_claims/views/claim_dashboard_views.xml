@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="action_cda_claim_dashboard" model="ir.actions.client">
+        <field name="name">Tablero</field>
+        <field name="tag">cda_claims.dashboard</field>
+    </record>
+    <menuitem id="menu_cda_claim_dashboard" name="Tablero" parent="menu_cda_claim_report" action="action_cda_claim_dashboard" sequence="1"/>
+</odoo>
