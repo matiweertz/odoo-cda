@@ -13,5 +13,66 @@
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
             <field name="global" eval="True" />
         </record>
+
+        <!-- ============================================================
+             Solo lo asignado.
+             Los miembros de "Operador (solo sus reclamos)" únicamente ven
+             los reclamos donde user_id = ellos. Las reglas de grupo se
+             combinan con OR, así que Manager recupera "todo" con su propia
+             regla ([(1, '=', 1)]): si alguien cae en los dos grupos, ve todo.
+             ============================================================ -->
+        <record id="rule_cda_claim_own" model="ir.rule">
+            <field name="name">cda.claim: solo el asignado</field>
+            <field name="model_id" ref="model_cda_claim" />
+            <field name="domain_force">[('user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_cda_claims_own'))]" />
+        </record>
+        <record id="rule_cda_claim_manager_all" model="ir.rule">
+            <field name="name">cda.claim: el manager ve todo</field>
+            <field name="model_id" ref="model_cda_claim" />
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_cda_claims_manager'))]" />
+        </record>
+
+        <!-- Sin estas tres, los adjuntos y las líneas de siniestro se cuelan
+             por su propio modelo aunque la ficha del reclamo esté bloqueada. -->
+        <record id="rule_cda_claim_attachment_own" model="ir.rule">
+            <field name="name">cda.claim.attachment: solo del reclamo asignado</field>
+            <field name="model_id" ref="model_cda_claim_attachment" />
+            <field name="domain_force">[('claim_id.user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_cda_claims_own'))]" />
+        </record>
+        <record id="rule_cda_claim_attachment_manager_all" model="ir.rule">
+            <field name="name">cda.claim.attachment: el manager ve todo</field>
+            <field name="model_id" ref="model_cda_claim_attachment" />
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_cda_claims_manager'))]" />
+        </record>
+
+        <record id="rule_cda_siniestro_vehiculo_own" model="ir.rule">
+            <field name="name">cda.claim.siniestro.vehiculo: solo del reclamo asignado</field>
+            <field name="model_id" ref="model_cda_claim_siniestro_vehiculo" />
+            <field name="domain_force">[('claim_id.user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_cda_claims_own'))]" />
+        </record>
+        <record id="rule_cda_siniestro_vehiculo_manager_all" model="ir.rule">
+            <field name="name">cda.claim.siniestro.vehiculo: el manager ve todo</field>
+            <field name="model_id" ref="model_cda_claim_siniestro_vehiculo" />
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_cda_claims_manager'))]" />
+        </record>
+
+        <record id="rule_cda_siniestro_herido_own" model="ir.rule">
+            <field name="name">cda.claim.siniestro.herido: solo del reclamo asignado</field>
+            <field name="model_id" ref="model_cda_claim_siniestro_herido" />
+            <field name="domain_force">[('claim_id.user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_cda_claims_own'))]" />
+        </record>
+        <record id="rule_cda_siniestro_herido_manager_all" model="ir.rule">
+            <field name="name">cda.claim.siniestro.herido: el manager ve todo</field>
+            <field name="model_id" ref="model_cda_claim_siniestro_herido" />
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_cda_claims_manager'))]" />
+        </record>
     </data>
 </odoo>

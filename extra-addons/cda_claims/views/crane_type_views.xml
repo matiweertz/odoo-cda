@@ -7,6 +7,7 @@
             <list editable="bottom">
                 <field name="sequence" widget="handle" />
                 <field name="name" />
+                <field name="code" />
             </list>
         </field>
     </record>
@@ -24,6 +25,7 @@
                     />
                     <group>
                         <field name="name" />
+                        <field name="code" />
                         <field name="active" invisible="1" />
                     </group>
                 </sheet>

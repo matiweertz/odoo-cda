@@ -44,7 +44,7 @@ class CdaClaim(models.Model):
     )
     claim_type_id = fields.Many2one(
         "cda.claim.type",
-        string="Tipo de reclamo",
+        string="Motivo del contacto",
         required=True,
         tracking=True,
         ondelete="restrict",
@@ -135,10 +135,62 @@ class CdaClaim(models.Model):
     )
     crane_time_in = fields.Char(string="Hora de entrada")
     crane_time_out = fields.Char(string="Hora de salida")
+    crane_km = fields.Char(
+        string="Km recorridos",
+        help="Solo para grúa liviana.",
+    )
+    crane_horas = fields.Char(
+        string="Horas trabajadas",
+        help="Solo para grúa pesada.",
+    )
+    crane_kind = fields.Selection(
+        [
+            ("LIV", "Liviana"),
+            ("PES", "Pesada"),
+            ("PAR", "Particular"),
+        ],
+        compute="_compute_crane_kind",
+        store=True,
+        string="Clase de grúa",
+        help="Copia del código del tipo de grúa, para mostrar los campos que "
+        "corresponden a cada clase.",
+    )
+    km_altura = fields.Char(
+        string="Altura (km)",
+        help="Kilómetro del hecho, por ejemplo 1124.",
+    )
+
+    # --------------------------------------------------------- AUXILIO (NOV)
+    aux_dominio = fields.Char(string="Dominio")
+    aux_marca_modelo = fields.Char(string="Marca y modelo")
+    aux_color = fields.Char(string="Color")
+    aux_vehiculo_tipo = fields.Selection(
+        [
+            ("auto", "Auto"),
+            ("camioneta", "Camioneta"),
+            ("camion", "Camión"),
+            ("moto", "Moto"),
+            ("otro", "Otro"),
+        ],
+        string="Tipo de vehículo",
+    )
+    aux_conductor_nombre = fields.Char(string="Conductor")
+    aux_conductor_dni = fields.Char(string="DNI")
+    aux_conductor_domicilio = fields.Char(string="Domicilio")
+    aux_conductor_telefono = fields.Char(string="Teléfono")
     claim_date = fields.Date(
         string="Fecha",
         required=True,
         default=fields.Date.context_today,
+    )
+    response_datetime = fields.Datetime(
+        string="Fecha y hora de respuesta",
+        tracking=True,
+        index=True,
+        copy=False,
+        help="Primera respuesta efectiva al contacto. Es lo que mide el cuadro "
+        "de tiempos de respuesta del informe AAU001: mientras quede vacio, ese "
+        "cuadro se publica con la leyenda sin datos suficientes.",
     )
     phone = fields.Char(string="Teléfono")
     email = fields.Char(string="Correo electrónico")
@@ -165,7 +217,7 @@ class CdaClaim(models.Model):
     )
     user_id = fields.Many2one(
         "res.users",
-        string="Asignado a",
+        string="Recepcionado por",
         tracking=True,
         index=True,
     )
@@ -214,8 +266,27 @@ class CdaClaim(models.Model):
     def default_get(self, fields_list):
         res = super().default_get(fields_list)
         if "user_id" in fields_list and not res.get("user_id"):
-            res["user_id"] = self.env.uid
+            # Quien carga un reclamo desde la interfaz queda como responsable.
+            # El usuario de servicio (alta por API o chatbot) NO: si se lo
+            # autoasignara, todos los reclamos entrarían a su nombre y con la
+            # regla de "solo lo asignado" ningún operador los vería. Se dejan
+            # sin asignar para que el supervisor los reparta.
+            if self.env.uid != self._cda_service_uid():
+                res["user_id"] = self.env.uid
         return res
+
+    @api.model
+    def _cda_service_uid(self):
+        """Usuario de servicio de cda_api (0 si el módulo no está instalado)."""
+        raw = (
+            self.env["ir.config_parameter"]
+            .sudo()
+            .get_param("cda_api.service_user_id")
+        )
+        try:
+            return int(raw or 0)
+        except (TypeError, ValueError):
+            return 0
 
     @api.model
     def _read_group_stage_ids(self, stages, domain):
@@ -502,6 +573,12 @@ class CdaClaim(models.Model):
             else:
                 claim.extra_question = False
 
+    @api.depends("crane_type_id.code")
+    def _compute_crane_kind(self):
+        for claim in self:
+            code = (claim.crane_type_id.code or "").upper()
+            claim.crane_kind = code if code in ("LIV", "PES", "PAR") else False
+
     def _reset_extras(self):
         self.extra_choice = False
         self.equipment_detail = False
@@ -510,6 +587,8 @@ class CdaClaim(models.Model):
         self.crane_date = False
         self.crane_time_in = False
         self.crane_time_out = False
+        self.crane_km = False
+        self.crane_horas = False
 
     @api.onchange("claim_type_id")
     def _onchange_claim_type_id(self):

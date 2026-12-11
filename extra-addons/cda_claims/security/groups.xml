@@ -19,6 +19,17 @@
             eval="[(4, ref('base.group_user'))]"
         />
     </record>
+    <!-- Grupo "restringido": sus miembros solo ven los reclamos que tienen
+         asignados en "Asignado a". Se suma a Operador, no lo reemplaza. -->
+    <record id="group_cda_claims_own" model="res.groups">
+        <field name="name">Operador (solo sus reclamos)</field>
+        <field name="privilege_id" ref="privilege_cda_claims" />
+        <field name="sequence">15</field>
+        <field
+            name="implied_ids"
+            eval="[(4, ref('group_cda_claims_user'))]"
+        />
+    </record>
     <record id="group_cda_claims_manager" model="res.groups">
         <field name="name">Manager</field>
         <field name="privilege_id" ref="privilege_cda_claims" />

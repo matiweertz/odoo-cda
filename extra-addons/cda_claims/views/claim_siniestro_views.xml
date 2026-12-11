@@ -12,13 +12,7 @@
         <field name="inherit_id" ref="cda_claims.claim_view_form" />
         <field name="arch" type="xml">
             <xpath expr="//notebook" position="inside">
-                <page
-                    string="Siniestro (ASV)"
-                    name="claim_siniestro"
-                    invisible="not es_siniestro"
-                >
-                    <field name="es_siniestro" invisible="1" />
-
+                <page string="Siniestro (ASV)" name="claim_siniestro">
                     <group string="1. El hecho" name="sin_hecho">
                         <group name="sin_hecho_a">
                             <field name="sin_fecha" />
@@ -78,33 +72,30 @@
                     </group>
 
                     <group
-                        string="2. Personas y vehículos (si hay terceros)"
+                        string="2. Vehículos, conductores y acompañantes"
                         name="sin_personas"
                     >
-                        <group name="sin_conductor">
-                            <field name="sin_conductor_nombre" />
-                            <field name="sin_conductor_domicilio" />
-                            <field name="sin_conductor_telefono" />
-                            <field name="sin_foto_ci" />
-                            <field name="sin_foto_licencia" />
-                        </group>
-                        <group name="sin_vehiculo">
-                            <field name="sin_dominio" />
-                            <field name="sin_marca_modelo" />
-                            <field name="sin_color" />
-                            <field name="sin_vehiculo_tipo" />
-                        </group>
-                        <group name="sin_seguro">
-                            <field name="sin_titular" />
-                            <field name="sin_aseguradora" />
-                            <field name="sin_poliza" />
-                            <field name="sin_foto_poliza" />
-                        </group>
-                        <group name="sin_camion">
-                            <field name="sin_transportista" />
-                            <field name="sin_carga" />
-                            <field name="sin_carga_peligrosa" />
-                        </group>
+                        <field name="sin_vehiculo_ids" nolabel="1" colspan="2">
+                            <list string="Vehículos" create="true">
+                                <field name="numero" string="Vehículo" />
+                                <field name="dominio" />
+                                <field name="marca_modelo" />
+                                <field name="color" />
+                                <field name="tipo" />
+                                <field name="nombre_conductor" />
+                                <field name="conductor_dni" />
+                                <field name="telefono" />
+                                <field name="tiene_danio" optional="show" />
+                                <field
+                                    name="danio_tipo"
+                                    optional="show"
+                                    invisible="not tiene_danio"
+                                />
+                                <field name="titular" optional="hide" />
+                                <field name="aseguradora" optional="show" />
+                                <field name="poliza" optional="hide" />
+                            </list>
+                        </field>
                     </group>
 
                     <group name="sin_personas_resumen">
@@ -122,32 +113,17 @@
                         </group>
                     </group>
 
-                    <field name="sin_vehiculo_ids">
-                        <list string="Vehículos de terceros" editable="bottom">
-                            <field name="sequence" widget="handle" />
-                            <field name="dominio" />
-                            <field name="marca_modelo" />
-                            <field name="color" />
-                            <field name="tipo" />
-                            <field name="nombre_conductor" optional="show" />
-                            <field name="telefono" optional="show" />
-                            <field name="titular" optional="hide" />
-                            <field name="aseguradora" optional="show" />
-                            <field name="poliza" optional="hide" />
-                            <field name="transportista" optional="hide" />
-                            <field name="carga" optional="hide" />
-                            <field name="carga_peligrosa" optional="hide" />
-                            <field name="domicilio" optional="hide" />
-                            <field name="foto_ci" optional="hide" />
-                            <field name="foto_licencia" optional="hide" />
-                            <field name="foto_poliza" optional="hide" />
-                        </list>
-                    </field>
-
                     <field name="sin_herido_ids">
                         <list string="Heridos" editable="bottom">
                             <field name="sequence" widget="handle" />
                             <field name="nombre" />
+                            <field
+                                name="vehiculo_id"
+                                optional="show"
+                                domain="[('claim_id', '=', parent.id)]"
+                                options="{'no_create': True, 'no_open': True}"
+                            />
+                            <field name="rol" optional="show" />
                             <field name="gravedad" />
                             <field name="trasladado_a" />
                             <field name="rechazo_asistencia" />
@@ -217,8 +193,80 @@
                             <field name="sin_hora_cierre" placeholder="HH:MM" />
                         </group>
                     </group>
+
+                    <group string="6. Solicitud de RTO" name="sin_rto">
+                        <group name="sin_rto_a">
+                            <field name="sin_rto" />
+                            <field
+                                name="sin_rto_fecha"
+                                invisible="sin_rto != 'si'"
+                            />
+                        </group>
+                        <group name="sin_rto_b">
+                            <field name="sin_rto_obs" />
+                        </group>
+                    </group>
                 </page>
             </xpath>
+        </field>
+    </record>
+
+    <!--
+        Ficha del vehículo de la planilla. Se abre desde la lista de vehículos
+        del reclamo: ahí van el conductor y los acompañantes de ese vehículo.
+    -->
+    <record id="claim_siniestro_vehiculo_view_form" model="ir.ui.view">
+        <field name="name">cda.claim.siniestro.vehiculo.form</field>
+        <field name="model">cda.claim.siniestro.vehiculo</field>
+        <field name="arch" type="xml">
+            <form string="Vehículo">
+                <sheet>
+                    <group>
+                        <group string="Vehículo" name="vehiculo_datos">
+                            <field name="numero" />
+                            <field name="dominio" />
+                            <field name="marca_modelo" />
+                            <field name="color" />
+                            <field name="tipo" />
+                        </group>
+                        <group string="Conductor" name="vehiculo_conductor">
+                            <field name="nombre_conductor" />
+                            <field name="conductor_dni" />
+                            <field name="domicilio" />
+                            <field name="telefono" />
+                            <field name="foto_ci" />
+                            <field name="foto_licencia" />
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Titular y seguro" name="vehiculo_seguro">
+                            <field name="titular" />
+                            <field name="aseguradora" />
+                            <field name="poliza" />
+                            <field name="foto_poliza" />
+                        </group>
+                        <group string="Daño y carga" name="vehiculo_danio">
+                            <field name="tiene_danio" />
+                            <field
+                                name="danio_tipo"
+                                invisible="not tiene_danio"
+                            />
+                            <field name="transportista" />
+                            <field name="carga" />
+                            <field name="carga_peligrosa" />
+                        </group>
+                    </group>
+                    <field name="acompanante_ids">
+                        <list string="Acompañantes" editable="bottom">
+                            <field name="sequence" widget="handle" />
+                            <field name="nombre" />
+                            <field name="dni" />
+                            <field name="domicilio" />
+                            <field name="telefono" />
+                        </list>
+                    </field>
+                </sheet>
+            </form>
         </field>
     </record>
 </odoo>

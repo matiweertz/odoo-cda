@@ -3,11 +3,18 @@
     <data noupdate="1">
         <record id="crane_type_light" model="cda.claim.crane.type">
             <field name="name">Liviana</field>
+            <field name="code">LIV</field>
             <field name="sequence">10</field>
         </record>
         <record id="crane_type_heavy" model="cda.claim.crane.type">
             <field name="name">Pesada</field>
+            <field name="code">PES</field>
             <field name="sequence">20</field>
+        </record>
+        <record id="crane_type_particular" model="cda.claim.crane.type">
+            <field name="name">Particular</field>
+            <field name="code">PAR</field>
+            <field name="sequence">30</field>
         </record>
     </data>
 </odoo>

@@ -81,6 +81,7 @@
                                 name="tipo_accidente"
                                 invisible="not es_accidente"
                             />
+                            <field name="km_altura" placeholder="1124" />
                             <field name="extra_kind" invisible="1" />
                             <field
                                 name="equipment_detail"
@@ -112,7 +113,7 @@
                     <group
                         string="Grúa"
                         name="claim_crane"
-                        invisible="extra_kind != 'crane'"
+                        invisible="extra_kind != 'crane' or claim_type_id.code == 'NOV'"
                     >
                         <group name="crane_pregunta">
                             <field
@@ -121,6 +122,7 @@
                                 nolabel="1"
                             />
                             <field name="extra_choice" />
+                            <field name="crane_kind" invisible="1" />
                         </group>
                         <group
                             name="crane_ident"
@@ -138,6 +140,14 @@
                         >
                             <field name="crane_time_in" placeholder="HH:MM" />
                             <field name="crane_time_out" placeholder="HH:MM" />
+                            <field
+                                name="crane_km"
+                                invisible="crane_kind != 'LIV'"
+                            />
+                            <field
+                                name="crane_horas"
+                                invisible="crane_kind != 'PES'"
+                            />
                         </group>
                     </group>
                     <group string="Relato del hecho" name="claim_relato">
@@ -178,9 +188,57 @@
                                 </list>
                             </field>
                         </page>
+                        <page
+                            name="claim_auxilio"
+                            string="Auxilio"
+                            invisible="claim_type_id.code != 'NOV'"
+                        >
+                            <field name="crane_kind" invisible="1" />
+                            <group string="Vehículo" name="aux_vehiculo">
+                                <group name="aux_vehiculo_a">
+                                    <field name="aux_dominio" />
+                                    <field name="aux_marca_modelo" />
+                                    <field name="aux_color" />
+                                </group>
+                                <group name="aux_vehiculo_b">
+                                    <field name="aux_vehiculo_tipo" />
+                                </group>
+                            </group>
+                            <group string="Conductor" name="aux_conductor">
+                                <group name="aux_conductor_a">
+                                    <field name="aux_conductor_nombre" />
+                                    <field name="aux_conductor_dni" />
+                                </group>
+                                <group name="aux_conductor_b">
+                                    <field name="aux_conductor_domicilio" />
+                                    <field name="aux_conductor_telefono" />
+                                </group>
+                            </group>
+                            <group string="Grúa" name="aux_grua">
+                                <group name="aux_grua_a">
+                                    <field
+                                        name="crane_type_id"
+                                        options="{'no_create': True}"
+                                    />
+                                    <field
+                                        name="crane_km"
+                                        invisible="crane_kind != 'LIV'"
+                                    />
+                                    <field
+                                        name="crane_horas"
+                                        invisible="crane_kind != 'PES'"
+                                    />
+                                </group>
+                                <group name="aux_grua_b">
+                                    <field name="crane_plate" />
+                                    <field name="crane_date" />
+                                </group>
+                            </group>
+                        </page>
                         <page name="claim_tracking" string="Seguimiento">
                             <group>
                                 <field name="web_form_url" widget="url" invisible="not web_form_url"/>
+                                <field name="response_datetime"/>
                                 <field name="external_ref" readonly="1" />
                                 <field name="create_date" readonly="1" />
                                 <field name="create_uid" readonly="1" />
@@ -294,7 +352,7 @@
                 />
                 <filter
                     name="group_claim_type"
-                    string="Tipo de reclamo"
+                    string="Motivo del contacto"
                     context="{'group_by': 'claim_type_id'}"
                 />
                 <filter

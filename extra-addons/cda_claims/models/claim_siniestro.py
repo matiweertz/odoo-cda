@@ -1,12 +1,13 @@
-from odoo import api, fields, models
+from odoo import api, fields, models, _
 
 
 class CdaClaimSiniestro(models.Model):
     """Planilla de campo del ASV para siniestros.
 
-    Se carga desde la pestaña "Siniestro (ASV)" del reclamo, que solo aparece
-    cuando el tipo es Siniestros. Refleja la planilla en papel: el hecho,
-    personas y vehículos, el bien dañado, quién intervino y el cierre.
+    Se carga desde la pestaña "Siniestro (ASV)" del reclamo, que ahora está
+    visible en todos los tipos (antes solo con el tipo Siniestros). Refleja la
+    planilla en papel: el hecho, personas y vehículos, el bien dañado, quién
+    intervino y el cierre.
     """
 
     _inherit = "cda.claim"
@@ -15,6 +16,8 @@ class CdaClaimSiniestro(models.Model):
         compute="_compute_es_siniestro",
         store=True,
         string="Es siniestro",
+        help="Sigue marcando si el tipo es Siniestros (SIN), para filtros y "
+        "reportes; la pestaña ya no depende de este campo.",
     )
 
     # ---------------------------------------------------------- 1. EL HECHO
@@ -108,7 +111,10 @@ class CdaClaimSiniestro(models.Model):
         string="¿Había alertas?",
     )
 
-    # ------------------------------------------- 2. PERSONAS Y VEHÍCULOS
+    # ------------------------------- 2. VEHÍCULOS, CONDUCTORES Y ACOMPAÑANTES
+    # Los datos de "Vehículo 1" quedaron acá por compatibilidad con los
+    # reclamos ya cargados; la migración 19.0.1.27.0 los copia a la primera
+    # línea de sin_vehiculo_ids y el formulario ya no muestra estos campos.
     sin_conductor_nombre = fields.Char(string="Conductor: nombre")
     sin_conductor_domicilio = fields.Char(string="Conductor: domicilio")
     sin_conductor_telefono = fields.Char(string="Conductor: teléfono")
@@ -148,8 +154,8 @@ class CdaClaimSiniestro(models.Model):
     sin_vehiculo_ids = fields.One2many(
         "cda.claim.siniestro.vehiculo",
         "claim_id",
-        string="Vehículos de terceros",
-        help="Vehículos 2 y 3 de la planilla; si hay más, agregar filas.",
+        string="Vehículos",
+        help="Vehículo 1, 2, 3… Cada uno con su conductor y sus acompañantes.",
     )
     sin_herido_ids = fields.One2many(
         "cda.claim.siniestro.herido",
@@ -219,6 +225,14 @@ class CdaClaimSiniestro(models.Model):
     sin_firma_asv = fields.Char(string="Firma ASV")
     sin_hora_cierre = fields.Char(string="Hora de cierre")
 
+    # ------------------------------------------------------ 6. SOLICITUD DE RTO
+    sin_rto = fields.Selection(
+        [("si", "Sí"), ("no", "No"), ("ns", "NS")],
+        string="¿Se solicitó RTO?",
+    )
+    sin_rto_fecha = fields.Date(string="Fecha de la solicitud")
+    sin_rto_obs = fields.Char(string="Observaciones")
+
     # ------------------------------------------------------------------ ORM
     @api.depends("claim_type_id.code")
     def _compute_es_siniestro(self):
@@ -232,6 +246,15 @@ class CdaClaimSiniestroVehiculo(models.Model):
     _name = "cda.claim.siniestro.vehiculo"
     _description = "Vehículo de tercero (planilla de siniestro)"
     _order = "sequence, id"
+    _rec_name = "nombre"
+
+    nombre = fields.Char(
+        string="Vehículo",
+        compute="_compute_nombre",
+        store=True,
+        help="Dominio y marca/modelo juntos, para poder elegir el auto desde "
+        "la lista de heridos sin cargar el dato dos veces.",
+    )
 
     claim_id = fields.Many2one(
         "cda.claim",
@@ -241,12 +264,30 @@ class CdaClaimSiniestroVehiculo(models.Model):
         index=True,
     )
     sequence = fields.Integer(default=10)
+    numero = fields.Integer(
+        string="Vehículo",
+        default=1,
+        help="Número de vehículo de la planilla: 1, 2, 3…",
+    )
 
     nombre_conductor = fields.Char(string="Conductor")
+    conductor_dni = fields.Char(string="DNI del conductor")
+    acompanante = fields.Char(
+        string="Acompañante",
+        help="Campo viejo de una sola línea. Se reemplazó por la lista de "
+        "acompañantes; queda solo para que las vistas anteriores sigan "
+        "validadas durante la actualización.",
+    )
     telefono = fields.Char(string="Teléfono")
     domicilio = fields.Char(string="Domicilio")
     foto_ci = fields.Boolean(string="Foto DNI")
     foto_licencia = fields.Boolean(string="Foto licencia")
+
+    acompanante_ids = fields.One2many(
+        "cda.claim.siniestro.acompanante",
+        "vehiculo_id",
+        string="Acompañantes",
+    )
 
     dominio = fields.Char(string="Dominio")
     marca_modelo = fields.Char(string="Marca y modelo")
@@ -262,6 +303,17 @@ class CdaClaimSiniestroVehiculo(models.Model):
         string="Tipo",
     )
 
+    tiene_danio = fields.Boolean(string="Tiene daño")
+    danio_tipo = fields.Selection(
+        [
+            ("leve", "Leve"),
+            ("moderado", "Moderado"),
+            ("grave", "Grave"),
+            ("perdida_total", "Pérdida total"),
+        ],
+        string="Tipo de daño",
+    )
+
     titular = fields.Char(string="Titular")
     aseguradora = fields.Char(string="Aseguradora")
     poliza = fields.Char(string="Póliza")
@@ -270,6 +322,43 @@ class CdaClaimSiniestroVehiculo(models.Model):
     transportista = fields.Char(string="Transportista")
     carga = fields.Char(string="Carga")
     carga_peligrosa = fields.Boolean(string="Carga peligrosa")
+
+    @api.depends("dominio", "marca_modelo")
+    def _compute_nombre(self):
+        for vehiculo in self:
+            partes = [p for p in (vehiculo.dominio, vehiculo.marca_modelo) if p]
+            vehiculo.nombre = " · ".join(partes) or _("Vehículo sin datos")
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if not vals.get("numero") and vals.get("claim_id"):
+                claim = self.env["cda.claim"].browse(vals["claim_id"])
+                numeros = claim.sin_vehiculo_ids.mapped("numero")
+                vals["numero"] = max(numeros or [0]) + 1
+        return super().create(vals_list)
+
+
+class CdaClaimSiniestroAcompanante(models.Model):
+    """Un acompañante del conductor de un vehículo de la planilla."""
+
+    _name = "cda.claim.siniestro.acompanante"
+    _description = "Acompañante (planilla de siniestro)"
+    _order = "sequence, id"
+
+    vehiculo_id = fields.Many2one(
+        "cda.claim.siniestro.vehiculo",
+        string="Vehículo",
+        required=True,
+        ondelete="cascade",
+        index=True,
+    )
+    sequence = fields.Integer(default=10)
+
+    nombre = fields.Char(string="Nombre")
+    dni = fields.Char(string="DNI")
+    domicilio = fields.Char(string="Domicilio")
+    telefono = fields.Char(string="Teléfono")
 
 
 class CdaClaimSiniestroHerido(models.Model):
@@ -289,6 +378,18 @@ class CdaClaimSiniestroHerido(models.Model):
     sequence = fields.Integer(default=10)
 
     nombre = fields.Char(string="Nombre")
+    vehiculo_id = fields.Many2one(
+        "cda.claim.siniestro.vehiculo",
+        string="Vehículo",
+        help="Auto de la lista de vehículos de terceros en el que iba.",
+    )
+    rol = fields.Selection(
+        [
+            ("conductor", "Conductor"),
+            ("acompanante", "Acompañante"),
+        ],
+        string="Rol",
+    )
     gravedad = fields.Selection(
         [
             ("leve", "Leve"),
