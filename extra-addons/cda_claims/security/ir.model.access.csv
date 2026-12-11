@@ -23,7 +23,6 @@ access_cda_siniestro_herido_user,cda.claim.siniestro.herido user,model_cda_claim
 access_cda_siniestro_herido_manager,cda.claim.siniestro.herido manager,model_cda_claim_siniestro_herido,cda_claims.group_cda_claims_manager,1,1,1,1
 access_cda_siniestro_acompanante_user,cda.claim.siniestro.acompanante user,model_cda_claim_siniestro_acompanante,cda_claims.group_cda_claims_user,1,1,1,1
 access_cda_siniestro_acompanante_manager,cda.claim.siniestro.acompanante manager,model_cda_claim_siniestro_acompanante,cda_claims.group_cda_claims_manager,1,1,1,1
-access_cda_claim_report_wizard,cda.claim.report.wizard,model_cda_claim_report_wizard,base.group_user,1,1,1,1
 access_cda_claim_sla_user,cda.claim.sla user,model_cda_claim_sla,cda_claims.group_cda_claims_user,1,0,0,0
 access_cda_claim_sla_admin,cda.claim.sla admin,model_cda_claim_sla,base.group_system,1,1,1,1
 access_cda_claim_crane_provider_user,cda.claim.crane.provider user,model_cda_claim_crane_provider,cda_claims.group_cda_claims_user,1,0,0,0
