@@ -57,6 +57,7 @@
         parent="menu_cda_claim_report"
         action="action_cda_claim_wizard_aau001"
         sequence="3"
+        groups="base.group_system"
     />
     <menuitem
         id="menu_cda_claim_gen_aau002"
@@ -64,5 +65,6 @@
         parent="menu_cda_claim_report"
         action="action_cda_claim_wizard_aau002"
         sequence="4"
+        groups="base.group_system"
     />
 </odoo>

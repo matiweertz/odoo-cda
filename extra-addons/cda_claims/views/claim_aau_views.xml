@@ -27,5 +27,5 @@
         <field name="view_mode">graph,list</field>
         <field name="view_id" ref="view_cda_claim_aau_graph" />
     </record>
-    <menuitem id="menu_cda_claim_aau" name="Contactos por medio (gráfico)" parent="menu_cda_claim_report" action="action_cda_claim_aau" sequence="2"/>
+    <menuitem id="menu_cda_claim_aau" name="Contactos por medio (gráfico)" parent="menu_cda_claim_report" action="action_cda_claim_aau" sequence="2" groups="base.group_system"/>
 </odoo>

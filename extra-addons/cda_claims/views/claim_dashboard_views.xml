@@ -4,5 +4,5 @@
         <field name="name">Tablero</field>
         <field name="tag">cda_claims.dashboard</field>
     </record>
-    <menuitem id="menu_cda_claim_dashboard" name="Tablero" parent="menu_cda_claim_report" action="action_cda_claim_dashboard" sequence="1"/>
+    <menuitem id="menu_cda_claim_dashboard" name="Tablero" parent="menu_cda_claim_report" action="action_cda_claim_dashboard" sequence="1" groups="base.group_system"/>
 </odoo>

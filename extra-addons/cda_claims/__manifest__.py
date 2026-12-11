@@ -1,6 +1,6 @@
 {
     "name": "CDA Reclamos",
-    "version": "19.0.1.27.0",
+    "version": "19.0.1.29.0",
     "summary": "Reclamos de Caminos del Aconcagua",
     "description": """
 Gestión de reclamos de Caminos del Aconcagua.

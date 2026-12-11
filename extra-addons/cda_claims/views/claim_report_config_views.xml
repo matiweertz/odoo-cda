@@ -108,6 +108,7 @@
         parent="menu_cda_claims_config"
         action="action_cda_claim_sla"
         sequence="40"
+        groups="base.group_system"
     />
     <menuitem
         id="menu_cda_claim_crane_provider"
@@ -115,5 +116,6 @@
         parent="menu_cda_claims_config"
         action="action_cda_claim_crane_provider"
         sequence="45"
+        groups="base.group_system"
     />
 </odoo>

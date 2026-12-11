@@ -94,9 +94,9 @@
         <field name="view_id" ref="view_cda_claim_pivot" />
     </record>
 
-    <menuitem id="menu_cda_claim_graph_mes" name="Reclamos por mes" parent="menu_cda_claim_report" action="action_cda_claim_graph_mes" sequence="10" />
-    <menuitem id="menu_cda_claim_graph_tipo" name="Por tipo y subtipo" parent="menu_cda_claim_report" action="action_cda_claim_graph_tipo" sequence="20" />
-    <menuitem id="menu_cda_claim_graph_estacion" name="Por estación" parent="menu_cda_claim_report" action="action_cda_claim_graph_estacion" sequence="30" />
-    <menuitem id="menu_cda_claim_graph_etapa" name="Por etapa" parent="menu_cda_claim_report" action="action_cda_claim_graph_etapa" sequence="40" />
-    <menuitem id="menu_cda_claim_pivot" name="Tabla cruzada" parent="menu_cda_claim_report" action="action_cda_claim_pivot" sequence="50" />
+    <menuitem id="menu_cda_claim_graph_mes" name="Reclamos por mes" parent="menu_cda_claim_report" action="action_cda_claim_graph_mes" sequence="10" groups="base.group_system" />
+    <menuitem id="menu_cda_claim_graph_tipo" name="Por tipo y subtipo" parent="menu_cda_claim_report" action="action_cda_claim_graph_tipo" sequence="20" groups="base.group_system" />
+    <menuitem id="menu_cda_claim_graph_estacion" name="Por estación" parent="menu_cda_claim_report" action="action_cda_claim_graph_estacion" sequence="30" groups="base.group_system" />
+    <menuitem id="menu_cda_claim_graph_etapa" name="Por etapa" parent="menu_cda_claim_report" action="action_cda_claim_graph_etapa" sequence="40" groups="base.group_system" />
+    <menuitem id="menu_cda_claim_pivot" name="Tabla cruzada" parent="menu_cda_claim_report" action="action_cda_claim_pivot" sequence="50" groups="base.group_system" />
 </odoo>
