@@ -49,22 +49,7 @@
         <field name="context">{'default_tipo': 'aau002'}</field>
     </record>
 
-    <!-- El menú se reusa: antes abría el asistente genérico y ahora abre el
-         AAU001, así no queda un menú viejo suelto al actualizar. -->
-    <menuitem
-        id="menu_cda_claim_gen_aau"
-        name="Informe AAU001 · Contactos"
-        parent="menu_cda_claim_report"
-        action="action_cda_claim_wizard_aau001"
-        sequence="3"
-        groups="base.group_system"
-    />
-    <menuitem
-        id="menu_cda_claim_gen_aau002"
-        name="Informe AAU002 · Intervenciones"
-        parent="menu_cda_claim_report"
-        action="action_cda_claim_wizard_aau002"
-        sequence="4"
-        groups="base.group_system"
-    />
+    <!-- Los menús de AAU001 y AAU002 quedaron fuera: los informes todavía no
+         se publican. Las acciones siguen existiendo para poder probarlas por
+         URL, pero no aparecen en el menú Reportes. -->
 </odoo>
