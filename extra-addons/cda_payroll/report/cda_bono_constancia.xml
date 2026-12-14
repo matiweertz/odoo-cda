@@ -18,6 +18,10 @@
     <template id="report_bono_constancia">
         <t t-call="web.html_container">
             <t t-foreach="docs" t-as="o">
+                <!-- `web.basic_layout` envuelve en `.article` y mantiene el
+                     `<meta charset="utf-8">`: sin eso wkhtmltopdf lee el HTML
+                     como Latin-1 y rompe las tildes. -->
+                <t t-call="web.basic_layout">
                 <div
                     style="page-break-before: always; padding: 28px 36px; font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #273F4F; line-height: 1.5"
                 >
@@ -156,6 +160,7 @@
                         </div>
                     </div>
                 </div>
+                </t>
             </t>
         </t>
     </template>
