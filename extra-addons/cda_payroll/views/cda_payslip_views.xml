@@ -4,16 +4,32 @@
         <field name="name">cda.payslip.list</field>
         <field name="model">cda.payslip</field>
         <field name="arch" type="xml">
-            <list string="Recibos de sueldo">
+            <list
+                string="Recibos de sueldo"
+                decoration-success="estado == 'firmado'"
+                decoration-warning="estado == 'reclamo'"
+                decoration-muted="estado == 'pendiente'"
+                decoration-danger="estado == 'error'"
+            >
                 <field name="period_month" string="Mes" />
                 <field name="period_year" string="Año" />
                 <field name="employee_id" />
                 <field name="legajo" optional="show" />
-                <field name="bruto" sum="Bruto" />
-                <field name="descuentos" sum="Descuentos" optional="show" />
+                <field
+                    name="estado"
+                    widget="badge"
+                    decoration-success="estado == 'firmado'"
+                    decoration-warning="estado == 'reclamo'"
+                    decoration-info="estado in ('enviado', 'visto')"
+                    decoration-danger="estado == 'error'"
+                />
+                <field name="bruto" sum="Bruto" optional="hide" />
                 <field name="neto" sum="Neto" />
+                <field name="descuentos" sum="Descuentos" optional="hide" />
                 <field name="contribuciones" optional="hide" />
                 <field name="costo_total" optional="hide" />
+                <field name="fecha_envio" optional="hide" />
+                <field name="fecha_firma" optional="hide" />
                 <field name="currency_id" column_invisible="1" />
                 <field name="date" optional="hide" />
                 <field name="source" optional="hide" />
@@ -32,8 +48,41 @@
                         name="action_abrir_pdf"
                         type="object"
                         string="Ver PDF"
-                        class="btn-primary"
                         invisible="not attachment_id"
+                    />
+                    <button
+                        name="action_ver_pdf_firmado"
+                        type="object"
+                        string="Ver PDF firmado"
+                        class="btn-primary"
+                        invisible="not pdf_firmado_id"
+                    />
+                    <button
+                        name="action_enviar_ahora"
+                        type="object"
+                        string="Enviar ahora"
+                        invisible="estado in ('firmado', 'reclamo') or not attachment_id"
+                        help="Encola el mail con el link sin esperar al envío de la noche."
+                    />
+                    <button
+                        name="action_abrir_link"
+                        type="object"
+                        string="Abrir link"
+                        invisible="not token"
+                    />
+                    <button
+                        name="action_regenerar_link"
+                        type="object"
+                        string="Regenerar link"
+                        invisible="not token"
+                        confirm="El link que ya mandaste deja de funcionar. ¿Seguir?"
+                    />
+                    <field
+                        name="estado"
+                        widget="statusbar"
+                        readonly="1"
+                        statusbar_visible="pendiente,enviado,visto,firmado"
+                        options="{'clickable': False}"
                     />
                 </header>
                 <sheet>
@@ -44,12 +93,7 @@
                         </h1>
                         <group>
                             <group>
-                                <label for="period_month" string="Período" />
-                                <div class="o_row">
-                                    <field name="period_month" class="oe_inline" />
-                                    <span>/</span>
-                                    <field name="period_year" class="oe_inline" />
-                                </div>
+                                <field name="periodo_texto" string="Período" readonly="1" />
                             </group>
                         </group>
                     </div>
@@ -59,8 +103,11 @@
                             <field name="legajo" readonly="1" />
                             <field name="categoria" readonly="1" />
                             <field name="banco" readonly="1" />
+                            <field name="email_destino" readonly="1" />
                         </group>
                         <group string="Fechas">
+                            <field name="period_month" string="Mes" />
+                            <field name="period_year" string="Año" />
                             <field name="date" />
                             <field name="fecha_ingreso" readonly="1" />
                             <field name="fecha_antiguedad" readonly="1" />
@@ -97,9 +144,47 @@
                         </list>
                     </field>
 
+                    <separator string="Envío y firma" />
+                    <group>
+                        <group string="Envío">
+                            <field name="auto_envio" />
+                            <field name="fecha_envio" readonly="1" />
+                            <field name="fecha_vista" readonly="1" />
+                            <field name="email_envio" readonly="1" />
+                            <field name="token_expira" readonly="1" />
+                            <field name="enlace_bono" readonly="1" widget="url" />
+                            <field name="motivo" readonly="1" />
+                        </group>
+                        <group string="Firma">
+                            <field name="fecha_firma" readonly="1" />
+                            <field
+                                name="firma_imagen"
+                                widget="image"
+                                readonly="1"
+                                options="{'size': [220, 110]}"
+                            />
+                            <field name="pdf_firmado_id" readonly="1" />
+                            <field name="hash_original" readonly="1" />
+                        </group>
+                    </group>
+                    <group string="Reclamo del empleado" invisible="not reclamo_texto">
+                        <field name="reclamo_texto" readonly="1" nolabel="1" colspan="2" />
+                    </group>
+                    <group string="Auditoría" invisible="not acceso_fecha">
+                        <group>
+                            <field name="acceso_fecha" readonly="1" />
+                            <field name="acceso_ip" readonly="1" />
+                        </group>
+                        <group>
+                            <field name="acceso_total" readonly="1" />
+                            <field name="acceso_navegador" readonly="1" />
+                        </group>
+                    </group>
+
                     <group string="Trazabilidad">
                         <field name="source" readonly="1" />
                         <field name="import_id" readonly="1" />
+                        <field name="attachment_id" readonly="1" />
                         <field name="note" />
                     </group>
                 </sheet>
@@ -121,8 +206,42 @@
                     domain="[('period_year', '=', context_today().year)]"
                 />
                 <filter name="importados" string="Importados" domain="[('source', '=', 'import')]" />
+                <separator />
+                <filter
+                    name="por_enviar"
+                    string="Pendientes de envío"
+                    domain="[('estado', 'in', ('pendiente', 'error'))]"
+                />
+                <filter
+                    name="enviados"
+                    string="Enviados"
+                    domain="[('estado', 'in', ('enviado', 'visto'))]"
+                />
+                <filter
+                    name="firmados"
+                    string="Firmados"
+                    domain="[('estado', '=', 'firmado')]"
+                />
+                <filter
+                    name="reclamos"
+                    string="Con reclamo"
+                    domain="[('estado', '=', 'reclamo')]"
+                />
+                <filter
+                    name="sin_email"
+                    string="Sin email"
+                    domain="[('employee_id.work_email', '=', False)]"
+                />
+                <filter
+                    name="sin_envio_auto"
+                    string="Sin envío automático"
+                    domain="[('auto_envio', '=', False)]"
+                />
+                <separator />
+                <filter name="del_mes" string="Del mes" domain="[('period_year', '=', context_today().year), ('period_month', '=', context_today().month)]" />
                 <group>
                     <filter name="por_empleado" string="Empleado" context="{'group_by': 'employee_id'}" />
+                    <filter name="por_estado" string="Estado" context="{'group_by': 'estado'}" />
                     <filter name="por_anio" string="Año" context="{'group_by': 'period_year'}" />
                     <filter name="por_mes" string="Mes" context="{'group_by': 'period_month'}" />
                 </group>

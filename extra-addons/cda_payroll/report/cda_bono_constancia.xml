@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!--
+        Hoja que se agrega al final del PDF original cuando el empleado firma.
+        No reemplaza al recibo: el original se copia tal cual y esta página se
+        agrega detrás, así el SHA-256 del original sigue cerrando.
+    -->
+    <record id="action_report_bono_constancia" model="ir.actions.report">
+        <field name="name">Constancia de firma del bono</field>
+        <field name="model">cda.payslip</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">cda_payroll.report_bono_constancia</field>
+        <field name="report_file">cda_payroll.report_bono_constancia</field>
+        <field name="print_report_name">'Constancia - %s' % (object.display_name or '')</field>
+        <field name="attachment_use" eval="False" />
+    </record>
+
+    <template id="report_bono_constancia">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <div
+                    style="page-break-before: always; padding: 28px 36px; font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #273F4F; line-height: 1.5"
+                >
+                    <div
+                        style="border-bottom: 2px solid #273F4F; padding-bottom: 10px; margin-bottom: 22px"
+                    >
+                        <div
+                            style="font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #537188"
+                        >
+                            <span t-out="o.company_id.name or 'Caminos del Aconcagua S.A.'" />
+                        </div>
+                        <div style="font-size: 19px; font-weight: bold; margin-top: 5px">
+                            Constancia de recepción y firma del recibo de sueldo
+                        </div>
+                    </div>
+
+                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 18px">
+                        <tr>
+                            <td
+                                style="width: 22%; padding: 5px 10px 5px 0; color: #537188; vertical-align: top"
+                            >Trabajador/a</td>
+                            <td style="padding: 5px 0; font-weight: bold">
+                                <span t-out="o.employee_id.name or ''" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 5px 10px 5px 0; color: #537188">CUIL</td>
+                            <td style="padding: 5px 0" t-out="o.cuil or '—'" />
+                        </tr>
+                        <tr>
+                            <td style="padding: 5px 10px 5px 0; color: #537188">Legajo</td>
+                            <td style="padding: 5px 0" t-out="o.legajo or '—'" />
+                        </tr>
+                        <tr>
+                            <td style="padding: 5px 10px 5px 0; color: #537188">Categoría</td>
+                            <td style="padding: 5px 0" t-out="o.categoria or '—'" />
+                        </tr>
+                        <tr>
+                            <td style="padding: 5px 10px 5px 0; color: #537188">Período</td>
+                            <td style="padding: 5px 0; font-weight: bold" t-out="o.periodo_texto" />
+                        </tr>
+                        <tr>
+                            <td style="padding: 5px 10px 5px 0; color: #537188">Fecha del recibo</td>
+                            <td
+                                style="padding: 5px 0"
+                                t-out="o.date and o.date.strftime('%d/%m/%Y') or '—'"
+                            />
+                        </tr>
+                        <tr>
+                            <td style="padding: 5px 10px 5px 0; color: #537188">Sueldo neto</td>
+                            <td
+                                style="padding: 5px 0"
+                                t-out="'%s %s' % (o.currency_id.symbol or '$', '{:,.2f}'.format(o.neto or 0))"
+                            />
+                        </tr>
+                    </table>
+
+                    <div
+                        style="border: 1px solid #C9D6E0; border-left: 4px solid #273F4F; background: #F6F9FB; padding: 12px 14px; margin-bottom: 18px"
+                    >
+                        <t t-if="o.estado == 'reclamo'">
+                            <p style="margin: 0 0 10px">
+                                El/la trabajador/a firmante declara haber recibido el recibo de
+                                sueldo del período
+                                <strong t-out="o.periodo_texto" /> y formula el siguiente
+                                reclamo, firmando <strong>con reserva</strong> respecto de los
+                                importes consignados:
+                            </p>
+                            <div
+                                style="background: #FFFFFF; border: 1px solid #C9D6E0; padding: 10px 12px; white-space: pre-wrap"
+                                t-out="o.reclamo_texto or ''"
+                            />
+                        </t>
+                        <t t-else="">
+                            <p style="margin: 0">
+                                El/la trabajador/a firmante declara haber recibido el recibo de
+                                sueldo del período
+                                <strong t-out="o.periodo_texto" /> y presta
+                                <strong>conformidad</strong> con los importes consignados en
+                                él.
+                            </p>
+                        </t>
+                    </div>
+
+                    <table style="width: 100%; border-collapse: collapse; margin-top: 34px">
+                        <tr>
+                            <td style="width: 58%; vertical-align: bottom; padding-right: 24px">
+                                <div
+                                    style="border-bottom: 1px solid #273F4F; height: 100px; text-align: center"
+                                >
+                                    <img
+                                        t-if="o.firma_data_uri"
+                                        t-att-src="o.firma_data_uri"
+                                        style="max-height: 96px; max-width: 300px"
+                                        alt="Firma del trabajador"
+                                    />
+                                </div>
+                                <div style="padding-top: 6px; text-align: center">
+                                    <div style="font-weight: bold" t-out="o.employee_id.name or ''" />
+                                    <div style="color: #537188; font-size: 11px">
+                                        Firma electrónica del trabajador/a
+                                    </div>
+                                </div>
+                            </td>
+                            <td style="width: 42%; vertical-align: bottom; font-size: 10px; color: #537188">
+                                <div style="line-height: 1.6">
+                                    <div>
+                                        <strong style="color: #273F4F">Firmado electrónicamente</strong>
+                                    </div>
+                                    <div t-out="o.fecha_firma_texto or ''" />
+                                    <div t-if="o.firma_ip">
+                                        IP: <span t-out="o.firma_ip" />
+                                    </div>
+                                    <div t-if="o.firma_navegador" style="word-break: break-all">
+                                        <span t-out="o.firma_navegador[:90]" />
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <div
+                        style="margin-top: 30px; border-top: 1px solid #C9D6E0; padding-top: 8px; font-size: 9px; color: #537188; line-height: 1.6"
+                    >
+                        <div>
+                            Este documento se generó automáticamente al firmar el bono desde el
+                            portal del empleado. Las páginas anteriores son el recibo original,
+                            que no fue modificado.
+                        </div>
+                        <div style="margin-top: 4px; word-break: break-all">
+                            SHA-256 del recibo original:
+                            <span
+                                style="font-family: Consolas, 'Courier New', monospace"
+                                t-out="o.hash_original or '—'"
+                            />
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>
