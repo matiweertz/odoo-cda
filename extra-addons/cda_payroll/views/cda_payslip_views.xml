@@ -230,7 +230,8 @@
                 <filter
                     name="sin_email"
                     string="Sin email"
-                    domain="[('employee_id.work_email', '=', False)]"
+                    domain="[('employee_id.work_email', '=', False), ('employee_id.private_email', '=', False)]"
+                    help="El bono se manda al correo de trabajo y, si está vacío, al privado."
                 />
                 <filter
                     name="sin_envio_auto"
