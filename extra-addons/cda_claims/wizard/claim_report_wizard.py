@@ -9,7 +9,7 @@ cuadro se publica igual (para mantener la estructura del informe) con la
 leyenda "sin datos suficientes" y el porcentaje de carga real.
 """
 
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 from dateutil.relativedelta import relativedelta
 
@@ -66,6 +66,66 @@ NUM = ch._num
 # A partir de este porcentaje de carga el cuadro se marca "datos parciales" en
 # vez de "sin datos suficientes": el cuadro se publica igual en los dos casos.
 CARGA_MINIMA = 90.0
+
+# Plazo de referencia cuando el medio no tiene un SLA cargado: 5 dias (guia DNV).
+DEFAULT_SLA_HORAS = 120.0
+
+NOTA_RESPUESTA = (
+    "Tiempo de respuesta: se toma la fecha y hora de respuesta cargada en el "
+    "reclamo; si está vacía, la primera gestión registrada en su historial "
+    "(asignación, cambio de estado, nota, mail al vecino o aviso automático); "
+    "si tampoco hay historial, el primer horario operativo del reclamo y, por "
+    "último, la fecha del contacto cuando el reclamo tiene descripción de la "
+    "gestión realizada."
+)
+
+NOMBRES_NO_PRESTADOR = {
+    "liviana",
+    "pesada",
+    "particular",
+    "sin prestador asignado",
+    "sin datos",
+    "no aplica",
+}
+
+
+def _como_datetime(valor):
+    """Convierte date/datetime/ISO string a datetime naive; None si no se puede."""
+    if not valor:
+        return None
+    if isinstance(valor, datetime):
+        return valor
+    if isinstance(valor, date):
+        return datetime(valor.year, valor.month, valor.day)
+    texto = str(valor).strip()
+    if not texto:
+        return None
+    try:
+        return datetime.fromisoformat(texto.replace("Z", ""))
+    except ValueError:
+        return None
+
+
+def _primer_horario_operativo(reclamo):
+    """Primer horario operativo cargado, sobre la fecha del reclamo."""
+    fecha = _como_datetime(reclamo.get("claim_date"))
+    if not fecha:
+        return None
+    minutos = []
+    for campo in (
+        "sin_hora_novedad",
+        "sin_hora_grua",
+        "sin_hora_fin",
+        "crane_time_out",
+        "crane_time_in",
+        "sin_hora_cierre",
+    ):
+        valor = _hora_a_minutos(reclamo.get(campo))
+        if valor:
+            minutos.append(valor)
+    if not minutos:
+        return None
+    return fecha + timedelta(minutes=min(minutos))
 
 
 def _texto(valor):
@@ -186,17 +246,21 @@ class ClaimReportWizard(models.TransientModel):
         return self.env["cda.claim"].search_read(
             [("claim_date", ">=", desde), ("claim_date", "<=", hasta)],
             [
+                "id",
                 "claim_date",
                 "entry_code_id",
                 "subtype_id",
                 "claim_type_id",
                 "detail_id",
                 "response_datetime",
+                "description",
                 "sin_hora",
                 "sin_hora_novedad",
                 "sin_hora_grua",
                 "sin_hora_fin",
                 "crane_time_out",
+                "crane_time_in",
+                "sin_hora_cierre",
                 "sin_transportista",
                 "crane_type_id",
             ],
@@ -296,6 +360,67 @@ class ClaimReportWizard(models.TransientModel):
         return self._leyenda(carga, texto, detalle)
 
     # ================================================== AAU001 - CONTACTOS
+    def _eventos_respuesta(self, reclamos):
+        """Fecha del primer evento que cuenta como respuesta, por reclamo.
+
+        Usa el historial del reclamo (mail.message / tracking) para no depender
+        de que alguien cargue a mano `response_datetime`. Prioriza la gestion
+        humana (mail saliente, nota, cambios de estado/asignacion/datos) sobre
+        los avisos automaticos al vecino.
+        """
+        ids = [r.get("id") for r in reclamos if r.get("id")]
+        eventos = {}
+        if not ids:
+            return eventos
+        mensajes = self.env["mail.message"].sudo().search_read(
+            [("model", "=", "cda.claim"), ("res_id", "in", ids)],
+            ["res_id", "date", "message_type", "body", "tracking_value_ids"],
+        )
+        for mensaje in mensajes:
+            fecha = _como_datetime(mensaje.get("date"))
+            if not fecha:
+                continue
+            res_id = mensaje.get("res_id")
+            tipo = mensaje.get("message_type")
+            cuerpo = (mensaje.get("body") or "").lower()
+            prioridad = None
+            if tipo in ("email_outgoing", "comment") or mensaje.get("tracking_value_ids"):
+                prioridad = 1
+            elif tipo == "notification":
+                if "reclamo creado" in cuerpo:
+                    continue
+                if (
+                    "aviso al vecino" in cuerpo
+                    or "se aviso al vecino" in cuerpo
+                    or "se avisó al vecino" in cuerpo
+                    or "cambio de numero" in cuerpo
+                    or "cambio de número" in cuerpo
+                ):
+                    prioridad = 2
+            if prioridad is None:
+                continue
+            actual = eventos.get(res_id)
+            if actual is None or (prioridad, fecha) < actual:
+                eventos[res_id] = (prioridad, fecha)
+        return {rid: fecha for rid, (_prioridad, fecha) in eventos.items()}
+
+    def _respuesta_de(self, reclamo, eventos):
+        """Fecha y hora de respuesta: campo cargado, historial u horario operativo."""
+        respuesta = _como_datetime(reclamo.get("response_datetime"))
+        if respuesta:
+            return respuesta
+        rid = reclamo.get("id")
+        if rid in eventos:
+            return eventos[rid]
+        respuesta = _primer_horario_operativo(reclamo)
+        if respuesta:
+            return respuesta
+        if (reclamo.get("description") or "").strip():
+            return self._contacto_datetime(reclamo) or _como_datetime(
+                reclamo.get("claim_date")
+            )
+        return None
+
     def _datos_aau001(self):
         self.ensure_one()
         anio = self.anio
@@ -309,6 +434,7 @@ class ClaimReportWizard(models.TransientModel):
             .search([], order="sequence, code")
         )
         reclamos = self._reclamos_anio()
+        eventos_respuesta = self._eventos_respuesta(reclamos)
 
         por_medio = {m.id: [0] * 12 for m in medios_todos}
         total_mes = [0] * 12
@@ -340,7 +466,7 @@ class ClaimReportWizard(models.TransientModel):
             por_medio[medio_id][indice] += 1
             total_mes[indice] += 1
 
-            respuesta = reclamo.get("response_datetime")
+            respuesta = self._respuesta_de(reclamo, eventos_respuesta)
             if not respuesta:
                 continue
             dias = (respuesta.date() - reclamo["claim_date"]).days
@@ -350,17 +476,17 @@ class ClaimReportWizard(models.TransientModel):
             if indice == int(self.mes) - 1:
                 resp_mes[medio_id][clave] += 1
 
-            horas_sla = sla.get(medio_id)
+            horas_sla = sla.get(medio_id) or DEFAULT_SLA_HORAS
             contacto = self._contacto_datetime(reclamo)
-            if horas_sla and contacto:
-                horas_reales = (respuesta - contacto).total_seconds() / 3600.0
-                cumple = horas_reales <= horas_sla
-                cumplimiento[medio_id]["cumple" if cumple else "incumple"] += 1
-                cumplimiento_mes[medio_id][indice]["total"] += 1
-                if cumple:
-                    cumplimiento_mes[medio_id][indice]["cumple"] += 1
-            else:
-                cumplimiento[medio_id]["sin_sla"] += 1
+            if not contacto:
+                fecha = reclamo["claim_date"]
+                contacto = datetime(fecha.year, fecha.month, fecha.day)
+            horas_reales = max(0.0, (respuesta - contacto).total_seconds() / 3600.0)
+            cumple = horas_reales <= horas_sla
+            cumplimiento[medio_id]["cumple" if cumple else "incumple"] += 1
+            cumplimiento_mes[medio_id][indice]["total"] += 1
+            if cumple:
+                cumplimiento_mes[medio_id][indice]["cumple"] += 1
 
         total_anio = sum(total_mes)
         total_periodo = total_mes[desde_p.month - 1]
@@ -478,8 +604,9 @@ class ClaimReportWizard(models.TransientModel):
                 carga_resp,
                 "No todos los contactos tienen medido el tiempo de respuesta.",
                 f"{con_respuesta} de {NUM(total_anio)} contactos del año tienen "
-                "cargada la fecha y hora de respuesta.",
+                "tiempo de respuesta medido.",
             ),
+            nota=NOTA_RESPUESTA,
         )
 
         # ---------------------------------------------------------- 1-4
@@ -538,10 +665,11 @@ class ClaimReportWizard(models.TransientModel):
             leyenda=self._leyenda_si_falta(
                 (con_sla / float(total_anio) * 100.0) if total_anio else 0.0,
                 "No se puede calcular el cumplimiento de todos los contactos.",
-                "Requiere la fecha y hora de respuesta de cada contacto y el plazo "
-                "comprometido por medio en Reclamos → Configuración → Plazos de "
-                "respuesta (AAU001).",
+                "Requiere la fecha y hora de respuesta de cada contacto. Si el medio "
+                "no tiene plazo cargado en Reclamos → Configuración → Plazos de "
+                "respuesta (AAU001) se usa 5 días (120 h) como referencia.",
             ),
+            nota=NOTA_RESPUESTA,
         )
 
         # ------------------------------------------------- 1-5 ... (por medio)
@@ -589,6 +717,7 @@ class ClaimReportWizard(models.TransientModel):
                         f"{NUM(total_fila)} de {NUM(contactos_mes)} contactos del medio "
                         "en el mes tienen tiempo de respuesta medido.",
                     ),
+                    nota=NOTA_RESPUESTA,
                 )
             )
             numero += 1
@@ -1006,8 +1135,57 @@ class ClaimReportWizard(models.TransientModel):
 
         # ---------------------------------------------------------- 2-6
         proveedores = self.env["cda.claim.crane.provider"].search([], order="name")
-        filas_26 = []
+        por_clave = {}
         for proveedor in proveedores:
+            clave = normalizar_prestador(proveedor.name).lower()
+            if clave:
+                por_clave[clave] = proveedor
+        # Los prestadores que aparecen en los servicios del ano tambien se
+        # muestran aunque todavia no tengan ficha contractual cargada.
+        for reclamo in gruas:
+            nombre = normalizar_prestador(reclamo.get("sin_transportista"))
+            if not nombre:
+                continue
+            clave = nombre.lower()
+            if (
+                clave in NOMBRES_NO_PRESTADOR
+                or clave.startswith("particular")
+                or clave.startswith("sin ")
+            ):
+                continue
+            por_clave.setdefault(clave, nombre)
+        filas_26 = []
+        con_contrato = 0
+        for clave in sorted(por_clave):
+            proveedor = por_clave[clave]
+            if isinstance(proveedor, str):
+                filas_26.append(
+                    [
+                        _celda("", "text-left"),
+                        _celda("", "text-center"),
+                        _celda("", "text-center"),
+                        _celda("", "text-center"),
+                        _celda(proveedor, "text-left", True),
+                        _celda("", "text-center"),
+                        _celda("", "text-center"),
+                        _celda("", "text-center"),
+                        _celda("", "text-center"),
+                        _celda("", "text-center"),
+                        _celda("", "text-center"),
+                    ]
+                )
+                continue
+            if (
+                proveedor.ruta
+                or proveedor.tramo_desde
+                or proveedor.tramo_hasta
+                or proveedor.convenio_desde
+                or proveedor.convenio_hasta
+                or proveedor.fecha_contrato
+                or proveedor.orden_compra
+                or proveedor.estado_pago
+            ):
+                con_contrato += 1
             filas_26.append(
                 [
                     _celda(proveedor.tipo_servicio or "", "text-left"),
@@ -1039,16 +1217,29 @@ class ClaimReportWizard(models.TransientModel):
             ],
             filas_26,
         ) if filas_26 else None
+        if not filas_26:
+            leyenda_26 = self._leyenda(
+                0.0,
+                "No hay prestadores de grúa cargados.",
+                "Se cargan en Reclamos → Configuración → Prestadores de grúa.",
+            )
+        elif con_contrato < len(filas_26):
+            carga_26 = con_contrato / float(len(filas_26)) * 100.0
+            leyenda_26 = self._leyenda(
+                carga_26,
+                "Faltan los datos contractuales de los prestadores.",
+                "Los nombres se toman de los servicios del año. Convenio, tramo, "
+                "orden de compra y estado de pago se cargan en Reclamos → "
+                "Configuración → Prestadores de grúa.",
+            )
+        else:
+            leyenda_26 = None
         cuadro_26 = self._cuadro(
             "2-6", "02 - Servicio de Grúas y Remolques",
             "Cuadro de Prestadores de Servicios según acuerdos",
             None,
             tabla=tabla_26,
-            leyenda=None if filas_26 else self._leyenda(
-                0.0,
-                "No hay prestadores de grúa cargados.",
-                "Se cargan en Reclamos → Configuración → Prestadores de grúa.",
-            ),
+            leyenda=leyenda_26,
         )
 
         paginas = [
