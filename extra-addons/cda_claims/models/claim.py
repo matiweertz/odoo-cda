@@ -7,6 +7,8 @@ from odoo.exceptions import UserError, ValidationError
 
 _logger = logging.getLogger(__name__)
 
+ZONA_POR_DEFECTO = "America/Argentina/Buenos_Aires"
+
 
 class CdaClaim(models.Model):
     _name = "cda.claim"
@@ -24,6 +26,31 @@ class CdaClaim(models.Model):
         "UNIQUE (external_ref)",
         "Ya existe un reclamo con esa referencia externa.",
     )
+
+    @api.model
+    def _zona_horaria_reclamo(self):
+        """Zona horaria para las fechas que se cargan por defecto.
+
+        El usuario de servicio con el que la API y los bots crean reclamos no
+        tiene tz (nunca inicia sesión): con `fields.Date.context_today` Odoo
+        caería a UTC y un reclamo creado a las 22 h quedaría con la fecha del
+        día siguiente. Se respeta el tz del contexto o del usuario y, si no
+        hay, se usa el de la compañía y por último el de Argentina.
+        """
+        return (
+            self.env.context.get("tz")
+            or self.env.user.tz
+            or self.env.company.partner_id.tz
+            or ZONA_POR_DEFECTO
+        )
+
+    @api.model
+    def _fecha_hoy_local(self, timestamp=None):
+        """Hoy en la zona del reclamo, no en UTC."""
+        return fields.Date.context_today(
+            self.with_context(tz=self._zona_horaria_reclamo()),
+            timestamp=timestamp,
+        )
 
     number = fields.Char(
         string="Número",
@@ -131,7 +158,7 @@ class CdaClaim(models.Model):
     )
     crane_date = fields.Date(
         string="Fecha de la grúa",
-        default=fields.Date.context_today,
+        default=lambda self: self._fecha_hoy_local(),
     )
     crane_time_in = fields.Char(string="Hora de entrada")
     crane_time_out = fields.Char(string="Hora de salida")
@@ -181,7 +208,7 @@ class CdaClaim(models.Model):
     claim_date = fields.Date(
         string="Fecha",
         required=True,
-        default=fields.Date.context_today,
+        default=lambda self: self._fecha_hoy_local(),
     )
     response_datetime = fields.Datetime(
         string="Fecha y hora de respuesta",
